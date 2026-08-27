@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useDispatch, useSelector } from "react-redux";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
@@ -7,6 +7,7 @@ import { setCategory } from "@store/slices/shortsSlice";
 import { CATEGORIES } from "@utils/constants";
 import ShortCard from "./ShortCard";
 import Spinner from "@components/ui/Spinner";
+import ShortViewer from "./ShortViewer";
 
 const categoryColorMap = {
   all: "#F5C518",
@@ -27,14 +28,58 @@ const ShortsRow = () => {
   const dispatch = useDispatch();
   const { filtered, category, loading } = useSelector((state) => state.shorts);
   const scrollRef = useRef(null);
+  const [selectedShort, setSelectedShort] = useState(null);
 
-  const scroll = (dir) => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollBy({
-        left: dir === "left" ? -400 : 400,
-        behavior: "smooth",
-      });
-    }
+  // const scroll = (dir) => {
+  //   if (scrollRef.current) {
+  //     scrollRef.current.scrollBy({
+  //       left: dir === "left" ? -400 : 400,
+  //       behavior: "smooth",
+  //     });
+  //   }
+  // };
+
+  const currentIndex = selectedShort
+    ? filtered.findIndex(
+      (short) =>
+        (short._id || short.id) ===
+        (selectedShort._id || selectedShort.id)
+    )
+    : -1;
+
+  const hasPrevious = currentIndex > 0;
+  const hasNext = currentIndex < filtered.length - 1;
+
+  const goToPrevious = () => {
+    if (!hasPrevious) return;
+
+    setSelectedShort(filtered[currentIndex - 1]);
+  };
+
+  const goToNext = () => {
+    if (!hasNext) return;
+
+    setSelectedShort(filtered[currentIndex + 1]);
+  };
+
+  const scroll = (direction) => {
+    if (!scrollRef.current) return;
+
+    const container = scrollRef.current;
+    const firstCard = container.querySelector("[data-short-card]");
+
+    if (!firstCard) return;
+
+    const cardWidth = firstCard.getBoundingClientRect().width;
+    const gap = 16;
+
+    container.scrollBy({
+      left:
+        direction === "left"
+          ? -(cardWidth + gap)
+          : cardWidth + gap,
+      behavior: "smooth",
+    });
   };
 
   if (loading) {
@@ -96,10 +141,10 @@ const ShortsRow = () => {
                 isActive
                   ? { backgroundColor: color, color: "#0D0D0D" }
                   : {
-                      backgroundColor: "rgba(255,255,255,0.05)",
-                      color: "#9CA3AF",
-                      border: "1px solid rgba(255,255,255,0.08)",
-                    }
+                    backgroundColor: "rgba(255,255,255,0.05)",
+                    color: "#9CA3AF",
+                    border: "1px solid rgba(255,255,255,0.08)",
+                  }
               }
             >
               {cat.label}
@@ -148,19 +193,39 @@ const ShortsRow = () => {
             {/* Scroll container */}
             <div
               ref={scrollRef}
-              className="flex gap-4 overflow-x-auto pb-4"
-              style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+              className="
+    flex
+    gap-4
+    overflow-x-auto
+    pb-5
+    scroll-smooth
+    snap-x
+    snap-mandatory
+    overscroll-x-contain
+    [scrollbar-width:none]
+    [&::-webkit-scrollbar]:hidden
+  "
             >
-              <style>{`div::-webkit-scrollbar{display:none}`}</style>
-
               {filtered.map((short, i) => (
                 <motion.div
                   key={short._id || short.id || i}
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.3, delay: i * 0.05 }}
+                  data-short-card
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: 0.35,
+                    delay: i * 0.04,
+                  }}
+                  className="
+        shrink-0
+        snap-start
+        w-[185px]
+        sm:w-[205px]
+        md:w-[220px]
+        lg:w-[230px]
+      "
                 >
-                  <ShortCard short={short} />
+                  <ShortCard short={short} onOpen={() => setSelectedShort(short)} />
                 </motion.div>
               ))}
             </div>
@@ -172,6 +237,16 @@ const ShortsRow = () => {
       <p className="text-muted text-xs text-center mt-2 sm:hidden">
         ← Swipe to see more →
       </p>
+      {selectedShort && (
+        <ShortViewer
+          short={selectedShort}
+          onClose={() => setSelectedShort(null)}
+          onPrevious={goToPrevious}
+          onNext={goToNext}
+          hasPrevious={hasPrevious}
+          hasNext={hasNext}
+        />
+      )}
     </div>
   );
 };

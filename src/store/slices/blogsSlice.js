@@ -205,12 +205,12 @@ const filterAndSort = (items, category, sortBy) => {
     category === "all"
       ? [...items]
       : items.filter((item) => {
-          const slug =
-            typeof item.category === "object"
-              ? item.category?.slug
-              : item.category;
-          return slug === category;
-        });
+        const slug =
+          typeof item.category === "object"
+            ? item.category?.slug
+            : item.category;
+        return slug === category;
+      });
 
   if (sortBy === "newest") {
     result.sort(
@@ -241,6 +241,10 @@ const blogsSlice = createSlice({
     selectedLoading: false,
     error: null,
     usingFallback: true,
+    adminAll: [],
+    adminTotal: 0,
+    adminLoading: false,
+    adminError: null,
   },
   reducers: {
     setCategory: (state, action) => {
@@ -288,9 +292,99 @@ const blogsSlice = createSlice({
       .addCase(fetchBlogBySlug.rejected, (state, action) => {
         state.selectedLoading = false;
         state.error = action.payload;
+      })
+      .addCase(adminFetchAllBlogs.pending, (state) => {
+        state.adminLoading = true
+        state.adminError = null
+      })
+      .addCase(adminFetchAllBlogs.fulfilled, (state, action) => {
+        state.adminLoading = false
+        state.adminAll = action.payload.data || []
+        state.adminTotal = action.payload.pagination?.total || 0
+      })
+      .addCase(adminFetchAllBlogs.rejected, (state, action) => {
+        state.adminLoading = false
+        state.adminError = action.payload
+      })
+      .addCase(adminCreateBlog.fulfilled, (state, action) => {
+        state.adminAll.unshift(action.payload)
+        state.adminTotal += 1
+      })
+      .addCase(adminUpdateBlog.fulfilled, (state, action) => {
+        const idx = state.adminAll.findIndex(b => b._id === action.payload._id)
+        if (idx !== -1) state.adminAll[idx] = action.payload
+      })
+      .addCase(adminDeleteBlog.fulfilled, (state, action) => {
+        state.adminAll = state.adminAll.filter(b => b._id !== action.payload)
+        state.adminTotal -= 1
       });
   },
 });
 
 export const { setCategory, setSortBy, clearSelected } = blogsSlice.actions;
 export default blogsSlice.reducer;
+
+
+
+// ─── ADD BELOW EXISTING THUNKS ────────────────────────────────────────────────
+
+export const adminFetchAllBlogs = createAsyncThunk(
+  'blogs/adminFetchAll',
+  async (params = {}, { rejectWithValue }) => {
+    try {
+      const query = new URLSearchParams({ limit: 100, ...params }).toString()
+      const res = await api.get(`/blogs?${query}`)
+      return res.data
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || 'Failed to fetch blogs')
+    }
+  }
+)
+
+export const adminFetchBlogById = createAsyncThunk(
+  'blogs/adminFetchOne',
+  async (id, { rejectWithValue }) => {
+    try {
+      const res = await api.get(`/blogs/${id}`)
+      return res.data.data
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || 'Blog not found')
+    }
+  }
+)
+
+export const adminCreateBlog = createAsyncThunk(
+  'blogs/adminCreate',
+  async (data, { rejectWithValue }) => {
+    try {
+      const res = await api.post('/blogs', data)
+      return res.data.data
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || 'Failed to create blog')
+    }
+  }
+)
+
+export const adminUpdateBlog = createAsyncThunk(
+  'blogs/adminUpdate',
+  async ({ id, data }, { rejectWithValue }) => {
+    try {
+      const res = await api.put(`/blogs/${id}`, data)
+      return res.data.data
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || 'Failed to update blog')
+    }
+  }
+)
+
+export const adminDeleteBlog = createAsyncThunk(
+  'blogs/adminDelete',
+  async (id, { rejectWithValue }) => {
+    try {
+      await api.delete(`/blogs/${id}`)
+      return id
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || 'Failed to delete blog')
+    }
+  }
+)

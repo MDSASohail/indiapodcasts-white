@@ -10,6 +10,7 @@ const Search = () => {
     (state) => state.search
   );
 
+  console.log("Resuults", results)
   return (
     <>
       <SEOHead

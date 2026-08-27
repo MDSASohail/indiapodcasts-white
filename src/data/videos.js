@@ -6,7 +6,7 @@ export const videos = [
     description: "Most of us have been conditioned to think that if we're not stressed, anxious, or constantly under pressure, we're not working hard enough.",
     category: "health-lifestyle",
     thumbnail: "https://i.ytimg.com/vi/3evVpHT_CLM/hqdefault.jpg?sqp=-oaymwEnCNACELwBSFryq4qpAxkIARUAAIhCGAHYAQHiAQoIGBACGAY4AUAB&rs=AOn4CLCVvNjoLTy0GHMeOOtjZh9kt8fRqA",
-    youtubeId: "dQw4w9WgXcQ",
+    youtubeId: "3evVpHT_CLM",
     youtubeUrl: "https://www.youtube.com/embed/3evVpHT_CLM?si=OqP7ZuKz51dA4cNC",
     views: "12K",
     date: "2026-08-03",
@@ -19,8 +19,9 @@ export const videos = [
     description: "When Nirvana Chaudhary said these words to his son, it wasn't about staying young forever.",
     category: "health-lifestyle",
     thumbnail: "https://i.ytimg.com/vi/BwQsRRI7mZs/hqdefault.jpg?sqp=-oaymwEnCNACELwBSFryq4qpAxkIARUAAIhCGAHYAQHiAQoIGBACGAY4AUAB&rs=AOn4CLAMK5qXc5ONmuVSPOa-BKWmawJHcg",
-    youtubeId: "dQw4w9WgXcQ",
-    youtubeUrl: "https://www.youtube.com/embed/BwQsRRI7mZs?si=KQjY0sgllbOViFVD",
+    youtubeId: "BwQsRRI7mZs",
+    youtubeUrl: "https://www.youtube.com/embed/BwQsRRI7mZs?si=WEjzmWrBN0CoyhDU",
+    
     views: "8.5K",
     date: "2024-08-04",
     featured: true,
@@ -32,7 +33,7 @@ export const videos = [
     description: "Even after achieving success, she continued to face stereotypes simply because she was a woman. Yet she never stopped proving that determination and hard work speak louder than prejudice.",
     category: "politics",
     thumbnail: "https://i.ytimg.com/vi/gO-rlmVtAWc/hqdefault.jpg?sqp=-oaymwEnCNACELwBSFryq4qpAxkIARUAAIhCGAHYAQHiAQoIGBACGAY4AUAB&rs=AOn4CLDJ6I3sL0IfHjQV5vyJAAlz78BQWw",
-    youtubeId: "dQw4w9WgXcQ",
+    youtubeId: "gO-rlmVtAWc&t=4s",
     youtubeUrl: "https://www.youtube.com/embed/gO-rlmVtAWc?si=n61p12E-u5zoS8a8",
     views: "15K",
     date: "2024-02-28",
@@ -45,10 +46,12 @@ export const videos = [
     description: "Everyone waits for that one life-changing moment. Nimrat Kaur believes it doesn't exist. In this conversation, she shares why resilience matters more than motivation, why consistency creates confidence, how she broke stereotypes in Bollywood, and why knowing what you don't want is just as important as knowing what you do.",
     category: "art-entertainment",
     thumbnail: "https://i.ytimg.com/vi/LWnoD79zQP0/hqdefault.jpg?sqp=-oaymwEnCNACELwBSFryq4qpAxkIARUAAIhCGAHYAQHiAQoIGBACGAY4AUAB&rs=AOn4CLDQX6k_IzyGHcaqGP2Gs7xj57jTyQ",
-    youtubeId: "dQw4w9WgXcQ",
+    youtubeId: "LWnoD79zQP0",
     youtubeUrl: "https://www.youtube.com/embed/LWnoD79zQP0?si=6SGcOXGjrA0ITorF",
     views: "20K",
     date: "2024-02-20",
     featured: true,
   },
 ];
+
+export const videos1 =[];

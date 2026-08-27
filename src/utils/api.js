@@ -7,7 +7,7 @@
 //   },
 // });
 
-// // Request interceptor — attach token
+// // Request interceptor - attach token
 // api.interceptors.request.use(
 //   (config) => {
 //     const token = localStorage.getItem("ip_token");
@@ -19,7 +19,7 @@
 //   (error) => Promise.reject(error)
 // );
 
-// // Response interceptor — handle errors
+// // Response interceptor - handle errors
 // api.interceptors.response.use(
 //   (response) => response,
 //   (error) => {
@@ -41,10 +41,10 @@ const api = axios.create({
   headers: {
     "Content-Type": "application/json",
   },
-  timeout: 5000, // ← 5 second timeout — fail fast if server is down
+  timeout: 5000, // ← 5 second timeout - fail fast if server is down
 });
 
-// Request interceptor — attach token
+// Request interceptor - attach token
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("ip_token");
@@ -56,19 +56,34 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response interceptor — handle errors
+// Response interceptor - handle errors
+// api.interceptors.response.use(
+//   (response) => response,
+//   (error) => {
+//     if (error.response?.status === 401) {
+//       localStorage.removeItem("ip_token");
+//       // Only redirect if in admin area
+//       if (window.location.pathname.startsWith("/admin")) {
+//         window.location.href = "/admin/login";
+//       }
+//     }
+//     return Promise.reject(error);
+//   }
+// );
+
 api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem("ip_token");
-      // Only redirect if in admin area
-      if (window.location.pathname.startsWith("/admin")) {
-        window.location.href = "/admin/login";
+      localStorage.removeItem('ip_token')
+      // Only redirect if NOT on the login endpoint itself
+      const isLoginRequest = error.config?.url?.includes('/auth/login')
+      if (!isLoginRequest && window.location.pathname.startsWith('/admin')) {
+        window.location.href = '/admin/login'
       }
     }
-    return Promise.reject(error);
+    return Promise.reject(error)
   }
-);
+)
 
 export default api;

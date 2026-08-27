@@ -307,13 +307,15 @@ const VideoResult = ({ item, i }) => {
     : resolveImageUrl(item.thumbnail);
   const views = typeof item.views === "string" ? item.views : `${item.views || 0}`;
 
+  console.log("VIdeo result", item)
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: i * 0.05 }}
     >
-      <Link to={`/videos/${item.slug || ""}`}>
+      <Link to={`/watch/${item._id || ""}?type=video`}>
         <motion.div
           whileHover={{ x: 4 }}
           className="flex gap-4 p-4 bg-card border border-border rounded-2xl group hover:border-primary/40 transition-all duration-300"
@@ -434,57 +436,59 @@ const ShortResult = ({ item, i }) => {
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: i * 0.05 }}
-      onClick={handleClick}
-      className="cursor-pointer"
-    >
+    <Link to={`/watch?tab=shorts`}>
       <motion.div
-        whileHover={{ x: 4 }}
-        className="flex gap-4 p-4 bg-card border border-border rounded-2xl group hover:border-primary/40 transition-all duration-300"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: i * 0.05 }}
+        className="cursor-pointer"
       >
-        {/* Vertical thumbnail */}
-        <div
-          className="flex-shrink-0 rounded-xl overflow-hidden bg-darker"
-          style={{ width: "55px", aspectRatio: "9/16" }}
+        <motion.div
+          whileHover={{ x: 4 }}
+          className="flex gap-4 p-4 bg-card border border-border rounded-2xl group hover:border-primary/40 transition-all duration-300"
         >
-          <img
-            src={thumbnail}
-            alt={item.title || ""}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-            onError={(e) => { e.target.src = `https://picsum.photos/seed/${item._id}/400/700`; }}
-          />
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
-            <span
-              className="text-xs font-bold px-2 py-0.5 rounded-full capitalize"
-              style={{
-                backgroundColor: `${platformColor}20`,
-                color: platformColor,
-              }}
-            >
-              {item.platform || ""}
-            </span>
-            <span
-              className="text-xs font-bold px-2 py-0.5 rounded-full"
-              style={{ backgroundColor: `${catColor}20`, color: catColor }}
-            >
-              {catLabel}
-            </span>
+          {/* Vertical thumbnail */}
+          <div
+            className="flex-shrink-0 rounded-xl overflow-hidden bg-darker"
+            style={{ width: "55px", aspectRatio: "9/16" }}
+          >
+            <img
+              src={thumbnail}
+              alt={item.title || ""}
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              onError={(e) => { e.target.src = `https://picsum.photos/seed/${item._id}/400/700`; }}
+            />
           </div>
-          <h4 className="text-white text-sm font-semibold line-clamp-2 group-hover:text-primary transition-colors mb-1">
-            {item.title || ""}
-          </h4>
-          <div className="flex items-center gap-1 text-muted text-xs">
-            <FiExternalLink size={10} />
-            <span>Opens on {item.platform || ""}</span>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 mb-1">
+              <span
+                className="text-xs font-bold px-2 py-0.5 rounded-full capitalize"
+                style={{
+                  backgroundColor: `${platformColor}20`,
+                  color: platformColor,
+                }}
+              >
+                {item.platform || ""}
+              </span>
+              <span
+                className="text-xs font-bold px-2 py-0.5 rounded-full"
+                style={{ backgroundColor: `${catColor}20`, color: catColor }}
+              >
+                {catLabel}
+              </span>
+            </div>
+            <h4 className="text-white text-sm font-semibold line-clamp-2 group-hover:text-primary transition-colors mb-1">
+              {item.title || ""}
+            </h4>
+            <div className="flex items-center gap-1 text-muted text-xs">
+              <FiExternalLink size={10} />
+              <span>Opens on {item.platform || ""}</span>
+            </div>
           </div>
-        </div>
+        </motion.div>
       </motion.div>
-    </motion.div>
+    </Link>
+
   );
 };
 

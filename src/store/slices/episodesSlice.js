@@ -235,12 +235,12 @@ const filterAndSort = (items, category, sortBy) => {
     category === "all"
       ? [...items]
       : items.filter((item) => {
-          const slug =
-            typeof item.category === "object"
-              ? item.category?.slug
-              : item.category;
-          return slug === category;
-        });
+        const slug =
+          typeof item.category === "object"
+            ? item.category?.slug
+            : item.category;
+        return slug === category;
+      });
 
   if (sortBy === "newest") {
     result.sort(
@@ -273,6 +273,11 @@ const episodesSlice = createSlice({
     selectedLoading: false,
     error: null,
     usingFallback: true,
+    // ADD these fields to initialState:
+    adminAll: [],
+    adminTotal: 0,
+    adminLoading: false,
+    adminError: null,
   },
   reducers: {
     setCategory: (state, action) => {
@@ -327,10 +332,118 @@ const episodesSlice = createSlice({
       .addCase(fetchEpisodeBySlug.rejected, (state, action) => {
         state.selectedLoading = false;
         state.error = action.payload;
+      })
+      // ─── ADD INSIDE extraReducers builder ────────────────────────────────────────
+
+      // Admin fetch all
+      .addCase(adminFetchAllEpisodes.pending, (state) => {
+        state.adminLoading = true
+        state.adminError = null
+      })
+      .addCase(adminFetchAllEpisodes.fulfilled, (state, action) => {
+        state.adminLoading = false
+        state.adminAll = action.payload.data || []
+        state.adminTotal = action.payload.pagination?.total || 0
+      })
+      .addCase(adminFetchAllEpisodes.rejected, (state, action) => {
+        state.adminLoading = false
+        state.adminError = action.payload
+      })
+
+      // Admin create
+      .addCase(adminCreateEpisode.fulfilled, (state, action) => {
+        state.adminAll.unshift(action.payload)
+        state.adminTotal += 1
+      })
+
+      // Admin update
+      .addCase(adminUpdateEpisode.fulfilled, (state, action) => {
+        const idx = state.adminAll.findIndex(e => e._id === action.payload._id)
+        if (idx !== -1) state.adminAll[idx] = action.payload
+      })
+
+      // Admin delete
+      .addCase(adminDeleteEpisode.fulfilled, (state, action) => {
+        state.adminAll = state.adminAll.filter(e => e._id !== action.payload)
+        state.adminTotal -= 1
+      })
+
+      // Admin toggle featured
+      .addCase(adminToggleFeatured.fulfilled, (state, action) => {
+        const ep = state.adminAll.find(e => e._id === action.payload.id)
+        if (ep) ep.featured = action.payload.featured
       });
+
+
   },
 });
 
 export const { setCategory, setSortBy, clearSelected, clearError } =
   episodesSlice.actions;
 export default episodesSlice.reducer;
+
+
+
+// ─── ADD THESE BELOW YOUR EXISTING THUNKS ────────────────────────────────────
+
+export const adminFetchAllEpisodes = createAsyncThunk(
+  'episodes/adminFetchAll',
+  async (params = {}, { rejectWithValue }) => {
+    try {
+      const query = new URLSearchParams({ limit: 100, ...params }).toString()
+      const res = await api.get(`/episodes?${query}`)
+      return res.data
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || 'Failed to fetch episodes')
+    }
+  }
+)
+
+export const adminCreateEpisode = createAsyncThunk(
+  'episodes/adminCreate',
+  async (data, { rejectWithValue }) => {
+    try {
+      const res = await api.post('/episodes', data)
+      return res.data.data
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || 'Failed to create episode')
+    }
+  }
+)
+
+export const adminUpdateEpisode = createAsyncThunk(
+  'episodes/adminUpdate',
+  async ({ id, data }, { rejectWithValue }) => {
+    console.log("Data is in slice", data)
+    try {
+      const res = await api.put(`/episodes/${id}`, data)
+      return res.data.data
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || 'Failed to update episode')
+    }
+  }
+)
+
+export const adminDeleteEpisode = createAsyncThunk(
+  'episodes/adminDelete',
+  async (id, { rejectWithValue }) => {
+    try {
+      await api.delete(`/episodes/${id}`)
+      return id
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || 'Failed to delete episode')
+    }
+  }
+)
+
+export const adminToggleFeatured = createAsyncThunk(
+  'episodes/adminToggleFeatured',
+  async (id, { rejectWithValue }) => {
+    try {
+      const res = await api.put(`/episodes/${id}/featured`)
+      return { id, featured: res.data.data.featured }
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || 'Failed to toggle featured')
+    }
+  }
+)

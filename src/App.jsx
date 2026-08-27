@@ -52,14 +52,14 @@ import { fetchMe } from "@store/slices/authSlice";
 import ErrorBoundary from "@components/ui/ErrorBoundary";
 import { AdminAuthProvider } from '@pages/admin/auth/AdminAuthContext'
 
-// Bootstrap component — fetches global data once on load
-// Bootstrap — fires API calls but never blocks render
+// Bootstrap component - fetches global data once on load
+// Bootstrap - fires API calls but never blocks render
 // All slices have fallback data so UI always shows
 const AppBootstrap = () => {
   const dispatch = useDispatch();
 
   useEffect(() => {
-    // Fire and forget — slices use fallback if these fail
+    // Fire and forget - slices use fallback if these fail
     dispatch(fetchSettings());
     dispatch(fetchCategories());
 

@@ -9,7 +9,9 @@ import {
   FiTwitter,
   FiFacebook,
   FiLinkedin,
+  
 } from "react-icons/fi";
+import { FaSpotify } from "react-icons/fa";
 import { FaWhatsapp } from "react-icons/fa";
 import { SOCIAL_LINKS, WHATSAPP_NUMBER } from "@utils/constants";
 import ContactForm from "@components/contact/ContactForm";
@@ -28,6 +30,7 @@ const socialIcons = {
   twitter: <FiTwitter size={18} />,
   facebook: <FiFacebook size={18} />,
   linkedin: <FiLinkedin size={18} />,
+  spotify: <FaSpotify size={18} />
 };
 
 const Contact = () => {
@@ -70,7 +73,7 @@ const Contact = () => {
       <Container className="py-14">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
 
-          {/* Left — Forms */}
+          {/* Left - Forms */}
           <div className="lg:col-span-2">
             {/* Tabs */}
             <div className="flex gap-2 mb-8">
@@ -97,7 +100,7 @@ const Contact = () => {
             )}
           </div>
 
-          {/* Right — Info */}
+          {/* Right - Info */}
           <motion.div
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -132,7 +135,7 @@ const Contact = () => {
                   <div>
                     <p className="text-muted text-xs mb-0.5">Location</p>
                     <p className="text-white text-sm font-medium">
-                      New Delhi, India
+                      Kolkata, India
                     </p>
                   </div>
                 </div>

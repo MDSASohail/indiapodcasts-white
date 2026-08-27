@@ -218,12 +218,12 @@ const filterAndSort = (items, category, sortBy) => {
     category === "all"
       ? [...items]
       : items.filter((item) => {
-          const slug =
-            typeof item.category === "object"
-              ? item.category?.slug
-              : item.category;
-          return slug === category;
-        });
+        const slug =
+          typeof item.category === "object"
+            ? item.category?.slug
+            : item.category;
+        return slug === category;
+      });
 
   if (sortBy === "newest") {
     result.sort(
@@ -250,8 +250,8 @@ const filterAndSort = (items, category, sortBy) => {
 const videosSlice = createSlice({
   name: "videos",
   initialState: {
-    all: fallbackData,
-    filtered: fallbackData,
+    all: [...fallbackData],
+    filtered: filterAndSort(fallbackData, "all", "newest"),
     selected: null,
     category: "all",
     sortBy: "newest",
@@ -260,18 +260,41 @@ const videosSlice = createSlice({
     selectedLoading: false,
     error: null,
     usingFallback: true,
+
+    adminAll: [],
+    adminTotal: 0,
+    adminLoading: false,
+    adminError: null,
   },
   reducers: {
     setCategory: (state, action) => {
       state.category = action.payload;
-      state.filtered = filterAndSort(state.all, action.payload, state.sortBy);
+
+      state.filtered = filterAndSort(
+        state.all,
+        action.payload,
+        state.sortBy
+      );
     },
+
     setSortBy: (state, action) => {
       state.sortBy = action.payload;
-      state.filtered = filterAndSort(state.all, state.category, action.payload);
+
+      state.filtered = filterAndSort(
+        state.all,
+        state.category,
+        action.payload
+      );
     },
-    clearSelected: (state) => {
-      state.selected = null;
+
+    setSelectedVideo: (state, action) => {
+      state.selected = action.payload;
+    },
+
+    setSelectedVideo: (state, action) => {
+      state.selected = action.payload;
+      state.selectedLoading = false;
+      state.error = null;
     },
   },
   extraReducers: (builder) => {
@@ -282,20 +305,46 @@ const videosSlice = createSlice({
       })
       .addCase(fetchVideos.fulfilled, (state, action) => {
         state.loading = false;
-        if (action.payload.data && action.payload.data.length > 0) {
-          state.all = action.payload.data;
+
+        const serverVideos = action.payload?.data || [];
+
+        if (serverVideos.length > 0) {
+          state.all = serverVideos;
+
           state.filtered = filterAndSort(
-            action.payload.data,
+            serverVideos,
             state.category,
             state.sortBy
           );
-          state.pagination = action.payload.pagination;
+
+          state.pagination = action.payload?.pagination || null;
           state.usingFallback = false;
+        } else {
+          state.all = [...fallbackData];
+
+          state.filtered = filterAndSort(
+            fallbackData,
+            state.category,
+            state.sortBy
+          );
+
+          state.pagination = null;
+          state.usingFallback = true;
         }
       })
       .addCase(fetchVideos.rejected, (state) => {
         state.loading = false;
         state.usingFallback = true;
+
+        state.all = [...fallbackData];
+
+        state.filtered = filterAndSort(
+          fallbackData,
+          state.category,
+          state.sortBy
+        );
+
+        state.pagination = null;
       })
       .addCase(fetchVideoBySlug.pending, (state) => {
         state.selectedLoading = true;
@@ -307,9 +356,92 @@ const videosSlice = createSlice({
       .addCase(fetchVideoBySlug.rejected, (state, action) => {
         state.selectedLoading = false;
         state.error = action.payload;
+      })
+      .addCase(adminFetchAllVideos.pending, (state) => {
+        state.adminLoading = true
+        state.adminError = null
+      })
+      .addCase(adminFetchAllVideos.fulfilled, (state, action) => {
+        state.adminLoading = false
+        state.adminAll = action.payload.data || []
+        state.adminTotal = action.payload.pagination?.total || 0
+      })
+      .addCase(adminFetchAllVideos.rejected, (state, action) => {
+        state.adminLoading = false
+        state.adminError = action.payload
+      })
+      .addCase(adminCreateVideo.fulfilled, (state, action) => {
+        state.adminAll.unshift(action.payload)
+        state.adminTotal += 1
+      })
+      .addCase(adminUpdateVideo.fulfilled, (state, action) => {
+        const idx = state.adminAll.findIndex(v => v._id === action.payload._id)
+        if (idx !== -1) state.adminAll[idx] = action.payload
+      })
+      .addCase(adminDeleteVideo.fulfilled, (state, action) => {
+        state.adminAll = state.adminAll.filter(v => v._id !== action.payload)
+        state.adminTotal -= 1
       });
   },
 });
 
-export const { setCategory, setSortBy, clearSelected } = videosSlice.actions;
+
+export const {
+  setCategory,
+  setSortBy,
+  setSelectedVideo,
+  clearSelected,
+} = videosSlice.actions;
 export default videosSlice.reducer;
+
+
+// ─── ADD BELOW EXISTING THUNKS ────────────────────────────────────────────────
+
+export const adminFetchAllVideos = createAsyncThunk(
+  'videos/adminFetchAll',
+  async (params = {}, { rejectWithValue }) => {
+    try {
+      const query = new URLSearchParams({ limit: 100, ...params }).toString()
+      const res = await api.get(`/videos?${query}`)
+      return res.data
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || 'Failed to fetch videos')
+    }
+  }
+)
+
+export const adminCreateVideo = createAsyncThunk(
+  'videos/adminCreate',
+  async (data, { rejectWithValue }) => {
+    try {
+      const res = await api.post('/videos', data)
+      return res.data.data
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || 'Failed to create video')
+    }
+  }
+)
+
+export const adminUpdateVideo = createAsyncThunk(
+  'videos/adminUpdate',
+  async ({ id, data }, { rejectWithValue }) => {
+    try {
+      const res = await api.put(`/videos/${id}`, data)
+      return res.data.data
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || 'Failed to update video')
+    }
+  }
+)
+
+export const adminDeleteVideo = createAsyncThunk(
+  'videos/adminDelete',
+  async (id, { rejectWithValue }) => {
+    try {
+      await api.delete(`/videos/${id}`)
+      return id
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || 'Failed to delete video')
+    }
+  }
+)

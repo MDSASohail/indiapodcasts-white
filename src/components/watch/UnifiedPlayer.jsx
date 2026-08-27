@@ -411,7 +411,7 @@ const UnifiedPlayer = ({ episode, thumbnail }) => {
     };
   }, [youtubeId]);
 
-  // Switch to video — save time, destroy audio player,
+  // Switch to video - save time, destroy audio player,
   // create new player in video container from saved time
   const handleSwitchToVideo = async () => {
     if (!hasVideo) return;
@@ -471,7 +471,7 @@ const UnifiedPlayer = ({ episode, thumbnail }) => {
     });
   };
 
-  // Switch to audio — save time, destroy video player,
+  // Switch to audio - save time, destroy video player,
   // create new player in audio container from saved time
   const handleSwitchToAudio = async () => {
     // Save current time
@@ -561,7 +561,7 @@ const UnifiedPlayer = ({ episode, thumbnail }) => {
       {/* Audio Mode */}
       {mode === "audio" && (
         <div>
-          {/* Hidden YouTube container — always in DOM while audio mode */}
+          {/* Hidden YouTube container - always in DOM while audio mode */}
           <div style={{ width: 0, height: 0, overflow: "hidden", position: "absolute" }}>
             <div ref={audioContainerRef} />
           </div>

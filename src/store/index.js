@@ -11,6 +11,12 @@ import categoriesReducer from "./slices/categoriesSlice";
 import teamReducer from "./slices/teamSlice";
 import founderReducer from "./slices/founderSlice";
 import authReducer from "./slices/authSlice";
+import commentsReducer from './slices/commentsSlice'
+import messagesReducer from './slices/messagesSlice'
+import pitchesReducer from './slices/pitchesSlice'
+import subscribersReducer from './slices/subscribersSlice'
+import usersReducer from './slices/usersSlice'
+import analyticsReducer from './slices/analyticsSlice'
 
 const store = configureStore({
   reducer: {
@@ -26,6 +32,12 @@ const store = configureStore({
     team: teamReducer,
     founder: founderReducer,
     auth: authReducer,
+    comments: commentsReducer,
+    messages: messagesReducer,
+    pitches: pitchesReducer,
+    subscribers: subscribersReducer,
+    users: usersReducer,
+    analytics: analyticsReducer,
   },
 });
 

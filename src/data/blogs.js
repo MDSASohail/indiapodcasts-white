@@ -8,7 +8,7 @@ export const blogs = [
     content: `
       Investing early is the single most powerful financial habit you can build.
       When you start investing in your 20s, you give your money decades to grow through compound interest.
-      Even small amounts — ₹500 or ₹1000 a month — can grow into significant wealth over 30 years.
+      Even small amounts - ₹500 or ₹1000 a month - can grow into significant wealth over 30 years.
       The key is consistency and patience. Start with a SIP in a mutual fund, build an emergency fund,
       and gradually diversify into stocks, real estate, and other assets.
     `,
@@ -51,7 +51,7 @@ export const blogs = [
       "From RRR to The Elephant Whisperers, Indian content is finding a massive global audience. What does this mean for our creative industry?",
     content: `
       Indian cinema has always been a powerhouse domestically, but recent years have seen
-      a remarkable shift — Indian stories are resonating globally. Streaming platforms have
+      a remarkable shift - Indian stories are resonating globally. Streaming platforms have
       played a huge role in this, giving Indian filmmakers direct access to international audiences.
       This is creating new opportunities for writers, directors, and actors who can now think
       beyond the domestic box office.

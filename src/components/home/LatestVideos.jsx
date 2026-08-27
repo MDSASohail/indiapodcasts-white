@@ -2,9 +2,11 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { FiPlay, FiEye, FiCalendar, FiArrowRight } from "react-icons/fi";
 import { useSelector, useDispatch } from "react-redux";
-import { useEffect } from "react";
-import { fetchVideos } from "@store/slices/videosSlice";
-import { videos as fallbackVideos } from "@data/videos";
+import {useEffect} from 'react'
+import { videos as fallbackData } from "@data/videos";
+import { fetchVideos } from "../../store/slices/videosSlice";
+
+
 import { formatDate } from "@utils/helpers";
 import SectionWrapper from "@components/ui/SectionWrapper";
 import Container from "@components/ui/Container";
@@ -13,11 +15,15 @@ const LatestVideos = () => {
   const dispatch = useDispatch();
   const { all } = useSelector((state) => state.videos);
 
-  useEffect(() => {
+   useEffect(() => {
     if (all.length === 0) dispatch(fetchVideos({ limit: 4, sort: "newest" }));
   }, [dispatch, all.length]);
 
-  const sourceData = all.length > 0 ? all : fallbackVideos;
+  const sourceData = all.length > 0 ? all : fallbackData;
+
+  console.log("Source", sourceData)
+
+
 
   const latest = [...sourceData]
     .sort(
@@ -55,12 +61,12 @@ const LatestVideos = () => {
   };
 
   const getYouTubeId = (video) =>
-    video.youtubeId || "dQw4w9WgXcQ";
+    video.youtubeId || "rKrfrQ3byco";
 
   const getThumbnail = (video) => {
     if (video.thumbnail?.url) return video.thumbnail.url;
     if (typeof video.thumbnail === "string") return video.thumbnail;
-    return `https://img.youtube.com/vi/${getYouTubeId(video)}/hqdefault.jpg`;
+    return `https://img.youtube.com/vi/${video.youtubeId}/hqdefault.jpg`;
   };
 
   const getDate = (video) =>
@@ -121,7 +127,7 @@ const LatestVideos = () => {
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: i * 0.1 }}
             >
-              <Link to={`/watch/${getSlug(video)}?type=video`}>
+              <Link to={`/watch/${video._id || getSlug(video)}?type=video`}>
                 <motion.div
                   whileHover={{ y: -6 }}
                   transition={{ duration: 0.3 }}

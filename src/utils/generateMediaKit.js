@@ -49,7 +49,7 @@ const generateMediaKit = (founderData = null) => {
     leftText(text, x + 4, y, 10, "normal", [80, 80, 80]);
   };
 
-  // ─── PAGE 1 — COVER ─────────────────────────────────────────
+  // ─── PAGE 1 - COVER ─────────────────────────────────────────
 
   // Background
   drawRect(0, 0, pageWidth, pageHeight, [13, 13, 13]);
@@ -122,7 +122,7 @@ const generateMediaKit = (founderData = null) => {
   centerText("contact@indiapodcasts.in  |  indiapodcasts.in", 265, 9, "normal", [120, 120, 120]);
   drawRect(0, pageHeight - 4, pageWidth, 4, [245, 197, 24]);
 
-  // ─── PAGE 2 — FOUNDER BIO ───────────────────────────────────
+  // ─── PAGE 2 - FOUNDER BIO ───────────────────────────────────
   doc.addPage();
 
   // Header bar
@@ -130,7 +130,7 @@ const generateMediaKit = (founderData = null) => {
   doc.setFontSize(11);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(13, 13, 13);
-  doc.text("IndiaPodcasts — Media Kit 2024", margin, 12);
+  doc.text("IndiaPodcasts - Media Kit 2024", margin, 12);
   doc.text("Founder", pageWidth - margin, 12, { align: "right" });
 
   // Section title
@@ -153,10 +153,10 @@ const generateMediaKit = (founderData = null) => {
   // Bio paragraphs
   let y = 80;
   const bioParas = [
-    "Anku Goyal is a Financial Journalist who founded IndiaPodcasts in 2020 with a single vision — to give every voice a platform. With a background in financial journalism and a passion for authentic storytelling, she has built India's premier independent podcast network from the ground up.",
+    "Anku Goyal is a Financial Journalist who founded IndiaPodcasts in 2020 with a single vision - to give every voice a platform. With a background in financial journalism and a passion for authentic storytelling, she has built India's premier independent podcast network from the ground up.",
     "Under her leadership, IndiaPodcasts has grown to host over 100 episodes featuring India's most prominent voices across Health & Lifestyle, Finance, Politics, and Art & Entertainment. The platform has attracted over 50,000 listeners across 6 major podcast platforms.",
     "Anku's journalism background brings credibility, depth and rigour to every conversation. Her ability to ask the right questions and draw out authentic insights has made IndiaPodcasts one of India's most respected independent podcast networks.",
-    "She has been featured on Moneycontrol — one of India's leading financial news platforms — and Brut. India, a leading digital media platform, both recognising her contribution to independent media in India.",
+    "She has been featured on Moneycontrol - one of India's leading financial news platforms - and Brut. India, a leading digital media platform, both recognising her contribution to independent media in India.",
   ];
 
   bioParas.forEach((para) => {
@@ -206,7 +206,7 @@ const generateMediaKit = (founderData = null) => {
   doc.setTextColor(245, 197, 24);
   doc.textWithLink("indiapodcasts.in", pageWidth - margin - doc.getTextWidth("indiapodcasts.in"), pageHeight - 8, { url: "https://indiapodcasts.in" });
 
-  // ─── PAGE 3 — CONTENT & PLATFORMS ───────────────────────────
+  // ─── PAGE 3 - CONTENT & PLATFORMS ───────────────────────────
   doc.addPage();
 
   // Header bar
@@ -214,7 +214,7 @@ const generateMediaKit = (founderData = null) => {
   doc.setFontSize(11);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(13, 13, 13);
-  doc.text("IndiaPodcasts — Media Kit 2024", margin, 12);
+  doc.text("IndiaPodcasts - Media Kit 2024", margin, 12);
   doc.text("Content & Platforms", pageWidth - margin, 12, { align: "right" });
 
   // Content Categories
@@ -326,7 +326,7 @@ const generateMediaKit = (founderData = null) => {
   leftText("© 2024 IndiaPodcasts. All rights reserved.", margin, pageHeight - 8, 8, "normal", [150, 150, 150]);
   leftText("indiapodcasts.in", pageWidth - margin, pageHeight - 8, 8, "normal", [245, 197, 24]);
 
-  // ─── PAGE 4 — COLLABORATION & CONTACT ───────────────────────
+  // ─── PAGE 4 - COLLABORATION & CONTACT ───────────────────────
   doc.addPage();
 
   // Header bar
@@ -334,7 +334,7 @@ const generateMediaKit = (founderData = null) => {
   doc.setFontSize(11);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(13, 13, 13);
-  doc.text("IndiaPodcasts — Media Kit 2024", margin, 12);
+  doc.text("IndiaPodcasts - Media Kit 2024", margin, 12);
   doc.text("Collaboration & Contact", pageWidth - margin, 12, { align: "right" });
 
   // Collaboration opportunities
@@ -347,7 +347,7 @@ const generateMediaKit = (founderData = null) => {
   const opportunities = [
     {
       title: "Guest Appearance",
-      desc: "Share your expertise, story or insights with our growing audience of 50,000+ listeners. We welcome guests from all backgrounds — executives, experts, artists and changemakers.",
+      desc: "Share your expertise, story or insights with our growing audience of 50,000+ listeners. We welcome guests from all backgrounds - executives, experts, artists and changemakers.",
     },
     {
       title: "Brand Sponsorship",
@@ -426,7 +426,7 @@ const generateMediaKit = (founderData = null) => {
   doc.setFontSize(13);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(13, 13, 13);
-  doc.text("Anku Goyal — Founder, IndiaPodcasts", margin + 6, oy + 10);
+  doc.text("Anku Goyal - Founder, IndiaPodcasts", margin + 6, oy + 10);
 
   const contactDetails = [
     "Email:     contact@indiapodcasts.in",

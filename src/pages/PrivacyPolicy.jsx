@@ -38,7 +38,7 @@ const PrivacyPolicy = () => {
     <>
       <SEOHead
         title="Privacy Policy"
-        description="IndiaPodcasts Privacy Policy — Learn how we collect, use and protect your personal information."
+        description="IndiaPodcasts Privacy Policy - Learn how we collect, use and protect your personal information."
       />
 
       {/* Hero */}
@@ -92,7 +92,7 @@ const PrivacyPolicy = () => {
             <p>
               IndiaPodcasts is a National Audio-Video Podcast Channel founded
               in 2020 by Financial Journalist Anku Goyal. We are headquartered
-              in New Delhi, India. Our platform covers topics including Health
+              in Kolkata, India. Our platform covers topics including Health
               &amp; Lifestyle, Finance, Politics, and Art &amp; Entertainment.
             </p>
             <p>
@@ -221,10 +221,10 @@ const PrivacyPolicy = () => {
               </p>
               <BulletList
                 items={[
-                  "Essential Cookies — Required for the website to function properly. These cannot be disabled.",
-                  "Analytics Cookies — Help us understand how visitors interact with our website (e.g., Google Analytics).",
-                  "Preference Cookies — Remember your settings and preferences for a better experience.",
-                  "Third-Party Cookies — Set by embedded content from YouTube, Spotify, and other platforms.",
+                  "Essential Cookies - Required for the website to function properly. These cannot be disabled.",
+                  "Analytics Cookies - Help us understand how visitors interact with our website (e.g., Google Analytics).",
+                  "Preference Cookies - Remember your settings and preferences for a better experience.",
+                  "Third-Party Cookies - Set by embedded content from YouTube, Spotify, and other platforms.",
                 ]}
               />
             </div>
@@ -255,11 +255,11 @@ const PrivacyPolicy = () => {
             </p>
             <BulletList
               items={[
-                "With Service Providers — Trusted third-party vendors who assist us in operating our website, conducting our business, or serving our users, provided they agree to keep this information confidential.",
-                "With Analytics Partners — We share anonymised, aggregated data with analytics providers such as Google Analytics to help us understand website performance.",
-                "For Legal Compliance — We may disclose your information if required by law, court order, or governmental authority.",
-                "For Business Transfers — In the event of a merger, acquisition, or sale of all or a portion of our assets, your information may be transferred to the acquiring entity.",
-                "With Your Consent — We may share your information in any other circumstance with your explicit consent.",
+                "With Service Providers - Trusted third-party vendors who assist us in operating our website, conducting our business, or serving our users, provided they agree to keep this information confidential.",
+                "With Analytics Partners - We share anonymised, aggregated data with analytics providers such as Google Analytics to help us understand website performance.",
+                "For Legal Compliance - We may disclose your information if required by law, court order, or governmental authority.",
+                "For Business Transfers - In the event of a merger, acquisition, or sale of all or a portion of our assets, your information may be transferred to the acquiring entity.",
+                "With Your Consent - We may share your information in any other circumstance with your explicit consent.",
               ]}
             />
           </Section>
@@ -280,10 +280,10 @@ const PrivacyPolicy = () => {
             </p>
             <BulletList
               items={[
-                "YouTube / Google — policies.google.com/privacy",
-                "Spotify — spotify.com/legal/privacy-policy",
-                "Apple Podcasts — apple.com/legal/privacy",
-                "Spreaker — spreaker.com/privacy",
+                "YouTube / Google - policies.google.com/privacy",
+                "Spotify - spotify.com/legal/privacy-policy",
+                "Apple Podcasts - apple.com/legal/privacy",
+                "Spreaker - spreaker.com/privacy",
               ]}
             />
           </Section>
@@ -295,11 +295,11 @@ const PrivacyPolicy = () => {
             </p>
             <BulletList
               items={[
-                "Newsletter subscriptions — Retained until you unsubscribe",
-                "Contact form submissions — Retained for up to 2 years for correspondence records",
-                "Blog comments — Retained indefinitely unless you request deletion",
-                "Guest pitch submissions — Retained for up to 1 year after the submission date",
-                "Analytics data — Retained in anonymised form for up to 26 months",
+                "Newsletter subscriptions - Retained until you unsubscribe",
+                "Contact form submissions - Retained for up to 2 years for correspondence records",
+                "Blog comments - Retained indefinitely unless you request deletion",
+                "Guest pitch submissions - Retained for up to 1 year after the submission date",
+                "Analytics data - Retained in anonymised form for up to 26 months",
               ]}
             />
             <p className="mt-3">
@@ -319,7 +319,7 @@ const PrivacyPolicy = () => {
                 "SSL/TLS encryption for all data transmitted between your browser and our servers",
                 "Secure, encrypted storage of all personal data in our databases",
                 "Regular security audits and vulnerability assessments",
-                "Restricted access to personal data — only authorised personnel can access it",
+                "Restricted access to personal data - only authorised personnel can access it",
                 "Password hashing using industry-standard bcrypt algorithm",
                 "Rate limiting and protection against brute-force attacks",
               ]}
@@ -339,12 +339,12 @@ const PrivacyPolicy = () => {
             </p>
             <BulletList
               items={[
-                "Right to Access — You can request a copy of the personal information we hold about you.",
-                "Right to Correction — You can request that we correct any inaccurate or incomplete information.",
-                "Right to Deletion — You can request that we delete your personal information, subject to certain legal obligations.",
-                "Right to Withdraw Consent — You can withdraw your consent at any time where we rely on consent to process your data.",
-                "Right to Unsubscribe — You can unsubscribe from our newsletter at any time using the unsubscribe link in any email.",
-                "Right to Object — You can object to our processing of your personal data in certain circumstances.",
+                "Right to Access - You can request a copy of the personal information we hold about you.",
+                "Right to Correction - You can request that we correct any inaccurate or incomplete information.",
+                "Right to Deletion - You can request that we delete your personal information, subject to certain legal obligations.",
+                "Right to Withdraw Consent - You can withdraw your consent at any time where we rely on consent to process your data.",
+                "Right to Unsubscribe - You can unsubscribe from our newsletter at any time using the unsubscribe link in any email.",
+                "Right to Object - You can object to our processing of your personal data in certain circumstances.",
               ]}
             />
             <p className="mt-3">
@@ -413,7 +413,7 @@ const PrivacyPolicy = () => {
               with the laws of India, including the Information Technology Act,
               2000 and the Information Technology (Amendment) Act, 2008. Any
               disputes arising in connection with this policy shall be subject
-              to the exclusive jurisdiction of the courts in New Delhi, India.
+              to the exclusive jurisdiction of the courts in Kolkata, India.
             </p>
           </Section>
 
@@ -425,13 +425,13 @@ const PrivacyPolicy = () => {
             </p>
             <div className="mt-4 bg-darker border border-border rounded-xl p-5">
               <p className="text-white font-semibold text-sm mb-3">
-                IndiaPodcasts — Privacy Team
+                IndiaPodcasts - Privacy Team
               </p>
               <BulletList
                 items={[
                   "Email: contact@indiapodcasts.in",
                   "Website: indiapodcasts.in/contact",
-                  "Address: New Delhi, India",
+                  "Address: Kolkata, India",
                   "Response Time: Within 30 business days",
                 ]}
               />

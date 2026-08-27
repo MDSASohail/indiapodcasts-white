@@ -8,7 +8,7 @@ export const CATEGORIES = [
 
 export const SOCIAL_LINKS = {
   youtube: "https://www.youtube.com/@IndiaPodcasts",
-  spotify: "https://open.spotify.com/show/indiapodcasts",
+  spotify: "https://open.spotify.com/show/indiapodcastshttps://open.spotify.com/show/7MPCzZGn7rvFwXluZ5KPB5",
   instagram: "https://www.instagram.com/indiapodcasts",
   twitter: "https://twitter.com/indiapodcasts",
   facebook: "https://www.facebook.com/indiapodcasts",
@@ -19,39 +19,39 @@ export const LISTEN_ON = [
   {
     id: "spotify",
     label: "Spotify",
-    url: "https://open.spotify.com/show/indiapodcasts",
+    url: "https://open.spotify.com/show/7MPCzZGn7rvFwXluZ5KPB5",
     color: "#1DB954",
   },
   {
     id: "jiosaavn",
     label: "JioSaavn",
-    url: "https://www.jiosaavn.com/indiapodcasts",
+    url: "https://www.jiosaavn.com/shows/indiapodcasts:-we-hear-what-you-want-to-say/1/E8YyQ0fieLs_",
     color: "#2BC5B4",
   },
-  {
-    id: "apple",
-    label: "Apple Podcasts",
-    url: "https://podcasts.apple.com/indiapodcasts",
-    color: "#B150E2",
-  },
+  // {
+  //   id: "apple",
+  //   label: "Apple Podcasts",
+  //   url: "https://podcasts.apple.com/indiapodcasts",
+  //   color: "#B150E2",
+  // },
   {
     id: "spreaker",
     label: "Spreaker",
-    url: "https://www.spreaker.com/indiapodcasts",
+    url: "https://www.spreaker.com/podcast/indiapodcasts-we-hear-what-you-want-to-say--4263837",
     color: "#F5A623",
   },
-  {
-    id: "google",
-    label: "Google Podcasts",
-    url: "https://podcasts.google.com/indiapodcasts",
-    color: "#4285F4",
-  },
-  {
-    id: "castbox",
-    label: "Castbox",
-    url: "https://castbox.fm/indiapodcasts",
-    color: "#F84F39",
-  },
+  // {
+  //   id: "google",
+  //   label: "Google Podcasts",
+  //   url: "https://podcasts.google.com/indiapodcasts",
+  //   color: "#4285F4",
+  // },
+  // {
+  //   id: "castbox",
+  //   label: "Castbox",
+  //   url: "https://castbox.fm/indiapodcasts",
+  //   color: "#F84F39",
+  // },
 ];
 
 export const WHATSAPP_NUMBER = "919999999999";
@@ -71,7 +71,7 @@ export const FOUNDER = {
 export const NAV_LINKS = [
   { label: "Home", path: "/" },
   { label: "Watch & Listen", path: "/watch" },
-  { label: "Blog", path: "/blog" },
+  // { label: "Blog", path: "/blog" },
   { label: "Guests", path: "/guests" },
   { label: "About", path: "/about" },
   { label: "Team", path: "/team" },

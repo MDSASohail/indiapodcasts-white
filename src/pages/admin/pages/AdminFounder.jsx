@@ -1,68 +1,44 @@
 // client/src/pages/admin/pages/AdminFounder.jsx
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  MdPerson, MdEdit, MdSave, MdClose, MdAdd, MdDelete,
+  MdPerson, MdSave, MdClose, MdAdd, MdDelete,
    MdLanguage, MdEmail,
   MdYoutubeSearchedFor, MdEmojiEvents, MdNewspaper,
-  MdLightbulb, MdCheckCircle
+  MdLightbulb, MdCheckCircle, MdEdit, MdRefresh
 } from 'react-icons/md'
-
 import {FaLinkedin, FaTwitter} from 'react-icons/fa'
+import {
+  fetchFounder,
+  adminUpdateFounder,
+  adminAddMilestone,
+  adminDeleteMilestone,
+} from '@store/slices/founderSlice'
 
-// ─── Dummy Data ───────────────────────────────────────────────────────────────
+// ─── Helpers (outside component) ─────────────────────────────────────────────
 
-const INITIAL_FOUNDER = {
-  name: 'Anku Goyal',
-  title: 'Founder & Host, IndiaPodcasts',
-  bio: `Anku Goyal is the visionary founder behind IndiaPodcasts — India's National Audio-Video Podcast Channel. With a passion for amplifying authentic Indian voices on a global stage, Anku has built a platform that connects thought leaders, entrepreneurs, and changemakers with millions of listeners across the country.
-
-A serial entrepreneur and media innovator, Anku brings together journalism, technology, and storytelling to create India's most impactful podcast platform. His mission is simple: to document the stories that shape India's future.`,
-  photo: '',
-  email: 'anku@indiapodcasts.in',
-  linkedin: 'https://linkedin.com/in/ankugoyal',
-  twitter: 'https://twitter.com/ankugoyal',
-  instagram: 'https://instagram.com/ankugoyal',
-  youtube: 'https://youtube.com/@indiapodcasts',
-  milestones: [
-    { id: 1, year: '2019', title: 'Founded IndiaPodcasts',           description: 'Launched with a vision to create India\'s premier podcast platform.' },
-    { id: 2, year: '2020', title: 'First 100 Episodes',              description: 'Crossed the milestone of 100 episodes featuring India\'s top leaders.' },
-    { id: 3, year: '2021', title: '1 Million Listeners',             description: 'Reached 1 million cumulative listeners across all platforms.' },
-    { id: 4, year: '2022', title: 'Video Podcast Launch',            description: 'Expanded to full video podcast format on YouTube.' },
-    { id: 5, year: '2023', title: 'National Recognition',            description: 'Named one of India\'s Top 10 Podcast Shows by Indian Podcast Awards.' },
-    { id: 6, year: '2024', title: '5 Million Downloads',             description: 'Crossed 5 million total downloads and 500K YouTube subscribers.' },
-  ],
-  pressFeatures: [
-    { id: 1, publication: 'The Economic Times', headline: 'Meet the man podcasting India\'s success stories', url: 'https://economictimes.com', year: '2023' },
-    { id: 2, publication: 'Forbes India',       headline: 'IndiaPodcasts: The voice of a new India',         url: 'https://forbesindia.com',    year: '2023' },
-    { id: 3, publication: 'YourStory',          headline: 'How Anku Goyal built India\'s biggest podcast',   url: 'https://yourstory.com',      year: '2022' },
-  ],
-  quickFacts: [
-    { id: 1, label: 'Episodes Produced',  value: '200+'        },
-    { id: 2, label: 'Total Downloads',    value: '5M+'         },
-    { id: 3, label: 'Guests Featured',    value: '180+'        },
-    { id: 4, label: 'Years in Podcasting',value: '5+'          },
-    { id: 5, label: 'Cities Reached',     value: '500+'        },
-    { id: 6, label: 'Platform Presence',  value: '8 Platforms' },
-  ],
+function inputCls(hasError) {
+  return `w-full bg-darker border rounded-lg px-3 py-2 text-sm text-white placeholder-muted focus:outline-none focus:ring-1 transition-all ${
+    hasError
+      ? 'border-red-500/50 focus:border-red-500/50 focus:ring-red-500/20'
+      : 'border-border focus:border-primary/60 focus:ring-primary/20'
+  }`
 }
 
-const EMPTY_MILESTONE    = { year: '', title: '', description: '' }
-const EMPTY_PRESS        = { publication: '', headline: '', url: '', year: '' }
-const EMPTY_FACT         = { label: '', value: '' }
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function Toast({ message, onClose }) {
+function Toast({ message, type, onClose }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 40, x: '-50%' }}
       animate={{ opacity: 1, y: 0,  x: '-50%' }}
       exit={{   opacity: 0, y: 40,  x: '-50%' }}
-      className="fixed bottom-6 left-1/2 z-[100] flex items-center gap-3 px-5 py-3 rounded-xl shadow-2xl text-sm font-medium border bg-green-400/10 border-green-400/20 text-green-400"
+      className={`fixed bottom-6 left-1/2 z-[100] flex items-center gap-3 px-5 py-3 rounded-xl shadow-2xl text-sm font-medium border
+        ${type === 'success'
+          ? 'bg-green-400/10 border-green-400/20 text-green-400'
+          : 'bg-red-400/10 border-red-400/20 text-red-400'}`}
     >
-      <MdCheckCircle className="text-base" />
+      {type === 'success' ? <MdCheckCircle className="text-base" /> : <MdClose className="text-base" />}
       {message}
       <button onClick={onClose} className="ml-2 opacity-60 hover:opacity-100">
         <MdClose className="text-base" />
@@ -78,7 +54,7 @@ function ConfirmDialog({ message, onConfirm, onCancel }) {
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        exit={{   opacity: 0, scale: 0.95 }}
+        exit={{ opacity: 0, scale: 0.95 }}
         className="relative bg-card border border-border rounded-2xl p-6 w-full max-w-sm shadow-2xl"
       >
         <h3 className="font-heading font-semibold text-white text-base mb-2">Confirm Delete</h3>
@@ -92,11 +68,11 @@ function ConfirmDialog({ message, onConfirm, onCancel }) {
   )
 }
 
-function SectionHeader({ icon: Icon, title, color = 'text-primary' }) {
+function SectionHeader({ icon: Icon, title }) {
   return (
     <div className="flex items-center gap-3 mb-5">
-      <div className={`w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center`}>
-        <Icon className={`${color} text-base`} />
+      <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center">
+        <Icon className="text-primary text-base" />
       </div>
       <h2 className="font-heading font-semibold text-white text-base">{title}</h2>
     </div>
@@ -106,29 +82,24 @@ function SectionHeader({ icon: Icon, title, color = 'text-primary' }) {
 // ─── Inline item editors ──────────────────────────────────────────────────────
 
 function MilestoneItem({ item, onChange, onDelete }) {
-  const inputCls = 'w-full bg-dark border border-border rounded-lg px-3 py-2 text-sm text-white placeholder-muted focus:outline-none focus:border-primary/60 focus:ring-1 focus:ring-primary/20 transition-all'
-
   return (
-    <div className="bg-darker border border-border rounded-xl p-4 space-y-3 group">
-      <div className="flex items-start justify-between gap-2">
+    <div className="bg-darker border border-border rounded-xl p-4 space-y-3">
+      <div className="flex items-start gap-2">
         <div className="grid grid-cols-3 gap-3 flex-1">
           <input
             value={item.year}
             onChange={e => onChange({ ...item, year: e.target.value })}
             placeholder="Year"
-            className={inputCls}
+            className={inputCls(false)}
           />
           <input
             value={item.title}
             onChange={e => onChange({ ...item, title: e.target.value })}
             placeholder="Milestone title"
-            className={`${inputCls} col-span-2`}
+            className={`${inputCls(false)} col-span-2`}
           />
         </div>
-        <button
-          onClick={onDelete}
-          className="p-1.5 text-muted hover:text-red-400 hover:bg-red-400/10 rounded-lg transition-all flex-shrink-0 mt-0.5"
-        >
+        <button onClick={onDelete} className="p-1.5 text-muted hover:text-red-400 hover:bg-red-400/10 rounded-lg transition-all flex-shrink-0 mt-0.5">
           <MdDelete className="text-base" />
         </button>
       </div>
@@ -137,76 +108,76 @@ function MilestoneItem({ item, onChange, onDelete }) {
         value={item.description}
         onChange={e => onChange({ ...item, description: e.target.value })}
         placeholder="Description..."
-        className={`${inputCls} resize-none`}
+        className={`${inputCls(false)} resize-none`}
       />
+      <div className="flex items-center gap-2">
+        <label className="text-xs text-muted">Color:</label>
+        <input
+          type="color"
+          value={item.color || '#F5C518'}
+          onChange={e => onChange({ ...item, color: e.target.value })}
+          className="w-7 h-7 rounded cursor-pointer border border-border bg-transparent"
+        />
+        <span className="text-xs text-muted font-mono">{item.color || '#F5C518'}</span>
+      </div>
     </div>
   )
 }
 
 function PressItem({ item, onChange, onDelete }) {
-  const inputCls = 'w-full bg-dark border border-border rounded-lg px-3 py-2 text-sm text-white placeholder-muted focus:outline-none focus:border-primary/60 focus:ring-1 focus:ring-primary/20 transition-all'
-
   return (
-    <div className="bg-darker border border-border rounded-xl p-4 space-y-3 group">
+    <div className="bg-darker border border-border rounded-xl p-4 space-y-3">
       <div className="flex items-start gap-2">
         <div className="grid grid-cols-3 gap-3 flex-1">
           <input
-            value={item.publication}
-            onChange={e => onChange({ ...item, publication: e.target.value })}
+            value={item.outlet || item.publication || ''}
+            onChange={e => onChange({ ...item, outlet: e.target.value })}
             placeholder="Publication"
-            className={inputCls}
+            className={inputCls(false)}
           />
           <input
             value={item.year}
             onChange={e => onChange({ ...item, year: e.target.value })}
             placeholder="Year"
-            className={inputCls}
+            className={inputCls(false)}
           />
           <input
             value={item.url}
             onChange={e => onChange({ ...item, url: e.target.value })}
             placeholder="Article URL"
-            className={inputCls}
+            className={inputCls(false)}
           />
         </div>
-        <button
-          onClick={onDelete}
-          className="p-1.5 text-muted hover:text-red-400 hover:bg-red-400/10 rounded-lg transition-all flex-shrink-0 mt-0.5"
-        >
+        <button onClick={onDelete} className="p-1.5 text-muted hover:text-red-400 hover:bg-red-400/10 rounded-lg transition-all flex-shrink-0 mt-0.5">
           <MdDelete className="text-base" />
         </button>
       </div>
       <input
-        value={item.headline}
-        onChange={e => onChange({ ...item, headline: e.target.value })}
-        placeholder="Article headline"
-        className={inputCls}
+        value={item.quote || item.headline || ''}
+        onChange={e => onChange({ ...item, quote: e.target.value })}
+        placeholder="Quote or headline"
+        className={inputCls(false)}
       />
     </div>
   )
 }
 
 function FactItem({ item, onChange, onDelete }) {
-  const inputCls = 'w-full bg-dark border border-border rounded-lg px-3 py-2 text-sm text-white placeholder-muted focus:outline-none focus:border-primary/60 focus:ring-1 focus:ring-primary/20 transition-all'
-
   return (
-    <div className="bg-darker border border-border rounded-xl p-3 flex items-center gap-3 group">
+    <div className="bg-darker border border-border rounded-xl p-3 flex items-center gap-3">
       <input
         value={item.label}
         onChange={e => onChange({ ...item, label: e.target.value })}
         placeholder="Label (e.g. Episodes)"
-        className={inputCls}
+        className={inputCls(false)}
       />
       <input
         value={item.value}
         onChange={e => onChange({ ...item, value: e.target.value })}
         placeholder="Value (e.g. 200+)"
-        className={`${inputCls} max-w-[120px]`}
+        className={`${inputCls(false)} max-w-[120px]`}
       />
-      <button
-        onClick={onDelete}
-        className="p-1.5 text-muted hover:text-red-400 hover:bg-red-400/10 rounded-lg transition-all flex-shrink-0"
-      >
+      <button onClick={onDelete} className="p-1.5 text-muted hover:text-red-400 hover:bg-red-400/10 rounded-lg transition-all flex-shrink-0">
         <MdDelete className="text-base" />
       </button>
     </div>
@@ -215,106 +186,148 @@ function FactItem({ item, onChange, onDelete }) {
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
-export default function AdminFounder() {
-  const [founder, setFounder]     = useState(INITIAL_FOUNDER)
-  const [editMode, setEditMode]   = useState(false)
-  const [draft, setDraft]         = useState(INITIAL_FOUNDER)
-  const [toast, setToast]         = useState(null)
-  const [confirmDelete, setConfirmDelete] = useState(null) // { section, id }
-  const [activeTab, setActiveTab] = useState('profile')   // 'profile' | 'milestones' | 'press' | 'facts'
+const TABS = [
+  { id: 'profile',    label: 'Profile',     icon: MdPerson      },
+  { id: 'milestones', label: 'Timeline',    icon: MdEmojiEvents },
+  { id: 'press',      label: 'Press',       icon: MdNewspaper   },
+  { id: 'facts',      label: 'Quick Facts', icon: MdLightbulb   },
+]
 
-  const showToast = (msg) => {
-    setToast(msg)
+export default function AdminFounder() {
+  const dispatch = useDispatch()
+  const { data: founder, loading, saving, saveError } = useSelector(s => s.founder)
+
+  const [editMode, setEditMode]   = useState(false)
+  const [draft, setDraft]         = useState(null)
+  const [activeTab, setActiveTab] = useState('profile')
+  const [toast, setToast]         = useState(null)
+  const [confirmDelete, setConfirmDelete] = useState(null) // milestone _id
+
+  useEffect(() => {
+    dispatch(fetchFounder())
+  }, [dispatch])
+
+  const showToast = (message, type = 'success') => {
+    setToast({ message, type })
     setTimeout(() => setToast(null), 3000)
   }
 
   const handleEdit = () => {
-    setDraft({ ...founder })
+    // Deep clone to avoid mutating redux state
+    setDraft(JSON.parse(JSON.stringify(founder)))
     setEditMode(true)
   }
 
   const handleCancel = () => {
-    setDraft({ ...founder })
+    setDraft(null)
     setEditMode(false)
   }
 
-  const handleSave = () => {
-    setFounder({ ...draft })
-    setEditMode(false)
-    showToast('Founder profile saved successfully.')
+  const handleSave = async () => {
+    try {
+      // Extract photo URL if object
+      const payload = {
+        ...draft,
+        photo: typeof draft.photo === 'object' ? draft.photo?.url || '' : draft.photo,
+      }
+      await dispatch(adminUpdateFounder(payload)).unwrap()
+      setEditMode(false)
+      setDraft(null)
+      showToast('Founder profile saved successfully.')
+    } catch (err) {
+      showToast(err || 'Failed to save.', 'error')
+    }
   }
 
   const setDraftField = (field, value) =>
     setDraft(prev => ({ ...prev, [field]: value }))
 
-  // ── Milestones ───────────────────────────────────────────────────────────
-  const addMilestone = () =>
+  // ── Milestone handlers ──────────────────────────────────────────────────────
+  const handleAddMilestone = async () => {
+    const newM = { year: new Date().getFullYear().toString(), title: 'New Milestone', description: '', color: '#F5C518' }
+    try {
+      await dispatch(adminAddMilestone(newM)).unwrap()
+      showToast('Milestone added.')
+      // Refresh to get updated data with _id
+      dispatch(fetchFounder())
+    } catch (err) {
+      showToast(err || 'Failed to add milestone.', 'error')
+    }
+  }
+
+  const handleDeleteMilestone = async (milestoneId) => {
+    try {
+      await dispatch(adminDeleteMilestone(milestoneId)).unwrap()
+      showToast('Milestone deleted.', 'error')
+      setConfirmDelete(null)
+      dispatch(fetchFounder())
+    } catch (err) {
+      showToast(err || 'Failed to delete.', 'error')
+    }
+  }
+
+  // Update milestone in draft
+  const updateDraftMilestone = (idx, updated) => {
+    const milestones = [...draft.milestones]
+    milestones[idx]  = updated
+    setDraft(prev => ({ ...prev, milestones }))
+  }
+
+  const updateDraftPress = (idx, updated) => {
+    const pressFeatures = [...draft.pressFeatures]
+    pressFeatures[idx]  = updated
+    setDraft(prev => ({ ...prev, pressFeatures }))
+  }
+
+  const addDraftPress = () => {
     setDraft(prev => ({
       ...prev,
-      milestones: [...prev.milestones, { ...EMPTY_MILESTONE, id: Date.now() }],
+      pressFeatures: [...(prev.pressFeatures || []), { outlet: '', quote: '', url: '', year: '' }]
     }))
+  }
 
-  const updateMilestone = (id, updated) =>
+  const removeDraftPress = (idx) => {
     setDraft(prev => ({
       ...prev,
-      milestones: prev.milestones.map(m => m.id === id ? updated : m),
+      pressFeatures: prev.pressFeatures.filter((_, i) => i !== idx)
     }))
+  }
 
-  const deleteMilestone = (id) =>
+  const updateDraftFact = (idx, updated) => {
+    const quickFacts = [...draft.quickFacts]
+    quickFacts[idx]  = updated
+    setDraft(prev => ({ ...prev, quickFacts }))
+  }
+
+  const addDraftFact = () => {
     setDraft(prev => ({
       ...prev,
-      milestones: prev.milestones.filter(m => m.id !== id),
+      quickFacts: [...(prev.quickFacts || []), { label: '', value: '' }]
     }))
+  }
 
-  // ── Press ────────────────────────────────────────────────────────────────
-  const addPress = () =>
+  const removeDraftFact = (idx) => {
     setDraft(prev => ({
       ...prev,
-      pressFeatures: [...prev.pressFeatures, { ...EMPTY_PRESS, id: Date.now() }],
+      quickFacts: prev.quickFacts.filter((_, i) => i !== idx)
     }))
+  }
 
-  const updatePress = (id, updated) =>
-    setDraft(prev => ({
-      ...prev,
-      pressFeatures: prev.pressFeatures.map(p => p.id === id ? updated : p),
-    }))
+  // ── Render data - use draft when editing, founder otherwise ────────────────
+  const data = editMode && draft ? draft : founder
 
-  const deletePress = (id) =>
-    setDraft(prev => ({
-      ...prev,
-      pressFeatures: prev.pressFeatures.filter(p => p.id !== id),
-    }))
+  const photoUrl = typeof data?.photo === 'object' ? data?.photo?.url : data?.photo
 
-  // ── Quick Facts ──────────────────────────────────────────────────────────
-  const addFact = () =>
-    setDraft(prev => ({
-      ...prev,
-      quickFacts: [...prev.quickFacts, { ...EMPTY_FACT, id: Date.now() }],
-    }))
-
-  const updateFact = (id, updated) =>
-    setDraft(prev => ({
-      ...prev,
-      quickFacts: prev.quickFacts.map(f => f.id === id ? updated : f),
-    }))
-
-  const deleteFact = (id) =>
-    setDraft(prev => ({
-      ...prev,
-      quickFacts: prev.quickFacts.filter(f => f.id !== id),
-    }))
-
-  const inputCls = 'w-full bg-darker border border-border rounded-lg px-3 py-2 text-sm text-white placeholder-muted focus:outline-none focus:border-primary/60 focus:ring-1 focus:ring-primary/20 transition-all'
-  const readCls  = 'w-full bg-transparent text-sm text-white py-1'
-
-  const TABS = [
-    { id: 'profile',    label: 'Profile',    icon: MdPerson        },
-    { id: 'milestones', label: 'Timeline',   icon: MdEmojiEvents   },
-    { id: 'press',      label: 'Press',      icon: MdNewspaper     },
-    { id: 'facts',      label: 'Quick Facts',icon: MdLightbulb     },
-  ]
-
-  const data = editMode ? draft : founder
+  if (loading && !founder?.name) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-8 h-8 border-2 border-border border-t-primary rounded-full animate-spin" />
+          <p className="text-muted text-sm">Loading founder profile…</p>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-6 max-w-4xl">
@@ -326,19 +339,30 @@ export default function AdminFounder() {
           <p className="text-muted text-sm mt-0.5">Manage the founder page content</p>
         </div>
         <div className="flex items-center gap-2">
+          <button
+            onClick={() => dispatch(fetchFounder())}
+            className="p-2.5 rounded-lg border border-border text-muted hover:text-white hover:border-white/30 transition-all"
+            title="Refresh"
+          >
+            <MdRefresh className="text-lg" />
+          </button>
           {editMode ? (
             <>
               <button
                 onClick={handleCancel}
-                className="flex items-center gap-2 px-4 py-2 text-sm rounded-lg border border-border text-muted hover:text-white hover:border-white/30 transition-all"
+                className="flex items-center gap-2 px-4 py-2 text-sm rounded-lg border border-border text-muted hover:text-white transition-all"
               >
                 <MdClose className="text-base" /> Cancel
               </button>
               <button
                 onClick={handleSave}
-                className="flex items-center gap-2 bg-primary hover:bg-primary/90 text-dark font-semibold font-heading text-sm px-4 py-2 rounded-lg transition-all"
+                disabled={saving}
+                className="flex items-center gap-2 bg-primary hover:bg-primary/90 disabled:opacity-60 text-dark font-semibold font-heading text-sm px-4 py-2 rounded-lg transition-all"
               >
-                <MdSave className="text-base" /> Save Changes
+                {saving
+                  ? <><span className="w-3 h-3 border-2 border-dark/30 border-t-dark rounded-full animate-spin" /> Saving…</>
+                  : <><MdSave className="text-base" /> Save Changes</>
+                }
               </button>
             </>
           ) : (
@@ -352,7 +376,7 @@ export default function AdminFounder() {
         </div>
       </div>
 
-      {/* ── Edit mode banner ────────────────────────────────────────────── */}
+      {/* Edit mode banner */}
       <AnimatePresence>
         {editMode && (
           <motion.div
@@ -367,6 +391,12 @@ export default function AdminFounder() {
         )}
       </AnimatePresence>
 
+      {saveError && (
+        <div className="bg-red-500/10 border border-red-500/20 text-red-400 text-sm px-4 py-3 rounded-xl">
+          {saveError}
+        </div>
+      )}
+
       {/* ── Tabs ────────────────────────────────────────────────────────── */}
       <div className="flex items-center gap-1 bg-darker border border-border rounded-xl p-1">
         {TABS.map(tab => (
@@ -376,8 +406,7 @@ export default function AdminFounder() {
             className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all
               ${activeTab === tab.id
                 ? 'bg-card text-white shadow-sm border border-border'
-                : 'text-muted hover:text-white'
-              }`}
+                : 'text-muted hover:text-white'}`}
           >
             <tab.icon className="text-base hidden sm:block" />
             <span>{tab.label}</span>
@@ -387,12 +416,7 @@ export default function AdminFounder() {
 
       {/* ── Profile Tab ─────────────────────────────────────────────────── */}
       {activeTab === 'profile' && (
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="space-y-6"
-        >
-          {/* Photo + basic info card */}
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
           <div className="bg-card border border-border rounded-xl p-6">
             <SectionHeader icon={MdPerson} title="Basic Information" />
 
@@ -400,16 +424,14 @@ export default function AdminFounder() {
               {/* Avatar */}
               <div className="flex flex-col items-center gap-3 flex-shrink-0">
                 <div className="w-24 h-24 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center overflow-hidden">
-                  {data.photo
-                    ? <img src={data.photo} alt={data.name} className="w-full h-full object-cover" onError={e => e.target.style.display='none'} />
-                    : <span className="text-primary font-bold font-heading text-3xl">
-                        {data.name.charAt(0)}
-                      </span>
+                  {photoUrl
+                    ? <img src={photoUrl} alt={data?.name} className="w-full h-full object-cover" onError={e => e.target.style.display='none'} />
+                    : <span className="text-primary font-bold font-heading text-3xl">{data?.name?.charAt(0)}</span>
                   }
                 </div>
                 {editMode && (
                   <input
-                    value={draft.photo}
+                    value={typeof draft?.photo === 'object' ? draft?.photo?.url || '' : draft?.photo || ''}
                     onChange={e => setDraftField('photo', e.target.value)}
                     placeholder="Photo URL"
                     className="text-xs bg-darker border border-border rounded-lg px-2 py-1.5 text-white placeholder-muted focus:outline-none focus:border-primary/60 w-36 text-center"
@@ -419,27 +441,19 @@ export default function AdminFounder() {
 
               {/* Info fields */}
               <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-medium text-muted mb-1.5">Full Name</label>
-                  {editMode
-                    ? <input value={draft.name} onChange={e => setDraftField('name', e.target.value)} className={inputCls} />
-                    : <p className={readCls}>{data.name}</p>
-                  }
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-muted mb-1.5">Title</label>
-                  {editMode
-                    ? <input value={draft.title} onChange={e => setDraftField('title', e.target.value)} className={inputCls} />
-                    : <p className={readCls}>{data.title}</p>
-                  }
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-muted mb-1.5">Email</label>
-                  {editMode
-                    ? <input value={draft.email} onChange={e => setDraftField('email', e.target.value)} className={inputCls} />
-                    : <p className={readCls}>{data.email}</p>
-                  }
-                </div>
+                {[
+                  { field: 'name',  label: 'Full Name'  },
+                  { field: 'title', label: 'Title'      },
+                  { field: 'email', label: 'Email'      },
+                ].map(({ field, label }) => (
+                  <div key={field}>
+                    <label className="block text-xs font-medium text-muted mb-1.5">{label}</label>
+                    {editMode
+                      ? <input value={draft?.[field] || ''} onChange={e => setDraftField(field, e.target.value)} className={inputCls(false)} />
+                      : <p className="text-sm text-white py-1">{data?.[field] || '-'}</p>
+                    }
+                  </div>
+                ))}
               </div>
             </div>
 
@@ -447,8 +461,8 @@ export default function AdminFounder() {
             <div className="mt-5">
               <label className="block text-xs font-medium text-muted mb-1.5">Bio</label>
               {editMode
-                ? <textarea rows={5} value={draft.bio} onChange={e => setDraftField('bio', e.target.value)} className={`${inputCls} resize-none`} />
-                : <p className="text-white/80 text-sm leading-relaxed whitespace-pre-line">{data.bio}</p>
+                ? <textarea rows={5} value={draft?.bio || ''} onChange={e => setDraftField('bio', e.target.value)} className={`${inputCls(false)} resize-none`} />
+                : <p className="text-white/80 text-sm leading-relaxed whitespace-pre-line">{data?.bio}</p>
               }
             </div>
           </div>
@@ -458,18 +472,18 @@ export default function AdminFounder() {
             <SectionHeader icon={MdLanguage} title="Social Links" />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {[
-                // { field: 'linkedin',  icon: FaLinkedIn,           label: 'LinkedIn',  color: 'text-blue-400' },
-                // { field: 'twitter',   icon: FaTwiter,            label: 'Twitter',   color: 'text-sky-400'  },
+                { field: 'linkedin',  icon: FaLinkedin,           label: 'LinkedIn',  color: 'text-blue-400' },
+                { field: 'twitter',   icon: FaTwitter,            label: 'Twitter',   color: 'text-sky-400'  },
                 { field: 'youtube',   icon: MdYoutubeSearchedFor, label: 'YouTube',   color: 'text-red-400'  },
-                { field: 'email',     icon: MdEmail,              label: 'Email',     color: 'text-primary'  },
+                { field: 'instagram', icon: MdLanguage,           label: 'Instagram', color: 'text-pink-400' },
               ].map(({ field, icon: Icon, label, color }) => (
                 <div key={field}>
                   <label className="block text-xs font-medium text-muted mb-1.5 flex items-center gap-1.5">
                     <Icon className={`${color} text-sm`} /> {label}
                   </label>
                   {editMode
-                    ? <input value={draft[field]} onChange={e => setDraftField(field, e.target.value)} className={inputCls} placeholder={`${label} URL`} />
-                    : <p className={`${readCls} text-xs font-mono text-muted truncate`}>{data[field] || '—'}</p>
+                    ? <input value={draft?.[field] || ''} onChange={e => setDraftField(field, e.target.value)} placeholder={`${label} URL`} className={inputCls(false)} />
+                    : <p className="text-xs font-mono text-muted truncate py-1">{data?.[field] || '-'}</p>
                   }
                 </div>
               ))}
@@ -480,57 +494,63 @@ export default function AdminFounder() {
 
       {/* ── Milestones Tab ──────────────────────────────────────────────── */}
       {activeTab === 'milestones' && (
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-card border border-border rounded-xl p-6"
-        >
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="bg-card border border-border rounded-xl p-6">
           <div className="flex items-center justify-between mb-5">
             <SectionHeader icon={MdEmojiEvents} title="Timeline / Milestones" />
-            {editMode && (
-              <button
-                onClick={addMilestone}
-                className="flex items-center gap-1.5 text-sm text-primary hover:text-primary/80 border border-primary/20 hover:border-primary/40 bg-primary/5 px-3 py-1.5 rounded-lg transition-all"
-              >
-                <MdAdd className="text-base" /> Add Milestone
-              </button>
-            )}
+            <button
+              onClick={handleAddMilestone}
+              className="flex items-center gap-1.5 text-sm text-primary hover:text-primary/80 border border-primary/20 hover:border-primary/40 bg-primary/5 px-3 py-1.5 rounded-lg transition-all"
+            >
+              <MdAdd className="text-base" /> Add Milestone
+            </button>
           </div>
 
-          {editMode ? (
+          {editMode && draft ? (
             <div className="space-y-3">
-              {draft.milestones.map(m => (
+              {(draft.milestones || []).map((m, idx) => (
                 <MilestoneItem
-                  key={m.id}
+                  key={m._id || idx}
                   item={m}
-                  onChange={updated => updateMilestone(m.id, updated)}
-                  onDelete={() => deleteMilestone(m.id)}
+                  onChange={updated => updateDraftMilestone(idx, updated)}
+                  onDelete={() => setConfirmDelete(m._id)}
                 />
               ))}
-              {draft.milestones.length === 0 && (
-                <p className="text-center text-muted text-sm py-8">No milestones yet. Click "Add Milestone" to get started.</p>
+              {(!draft.milestones || draft.milestones.length === 0) && (
+                <p className="text-center text-muted text-sm py-8">No milestones yet. Click "Add Milestone".</p>
               )}
             </div>
           ) : (
             <div className="relative">
-              {/* Timeline line */}
               <div className="absolute left-[88px] top-0 bottom-0 w-px bg-border" />
               <div className="space-y-6">
-                {founder.milestones.map((m, idx) => (
+                {(founder?.milestones || []).map((m, idx) => (
                   <motion.div
-                    key={m.id}
+                    key={m._id}
                     initial={{ opacity: 0, x: -16 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: idx * 0.06 }}
-                    className="flex items-start gap-6"
+                    className="flex items-start gap-6 group"
                   >
-                    <span className="text-xs font-mono font-bold text-primary bg-primary/10 border border-primary/20 rounded-lg px-2 py-1 w-20 text-center flex-shrink-0">
+                    <span
+                      className="text-xs font-mono font-bold rounded-lg px-2 py-1 w-20 text-center flex-shrink-0"
+                      style={{ backgroundColor: (m.color || '#F5C518') + '20', color: m.color || '#F5C518', border: `1px solid ${(m.color || '#F5C518')}40` }}
+                    >
                       {m.year}
                     </span>
                     <div className="relative flex-1">
-                      <div className="absolute -left-[25px] top-1.5 w-3 h-3 rounded-full bg-primary/20 border-2 border-primary" />
-                      <h3 className="font-heading font-semibold text-white text-sm">{m.title}</h3>
-                      <p className="text-muted text-xs mt-1 leading-relaxed">{m.description}</p>
+                      <div className="absolute -left-[25px] top-1.5 w-3 h-3 rounded-full border-2" style={{ backgroundColor: (m.color || '#F5C518') + '30', borderColor: m.color || '#F5C518' }} />
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <h3 className="font-heading font-semibold text-white text-sm">{m.title}</h3>
+                          <p className="text-muted text-xs mt-1 leading-relaxed">{m.description}</p>
+                        </div>
+                        <button
+                          onClick={() => setConfirmDelete(m._id)}
+                          className="opacity-0 group-hover:opacity-100 p-1 text-muted hover:text-red-400 transition-all flex-shrink-0"
+                        >
+                          <MdDelete className="text-sm" />
+                        </button>
+                      </div>
                     </div>
                   </motion.div>
                 ))}
@@ -542,59 +562,54 @@ export default function AdminFounder() {
 
       {/* ── Press Tab ───────────────────────────────────────────────────── */}
       {activeTab === 'press' && (
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-card border border-border rounded-xl p-6"
-        >
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="bg-card border border-border rounded-xl p-6">
           <div className="flex items-center justify-between mb-5">
             <SectionHeader icon={MdNewspaper} title="Press & Media Features" />
             {editMode && (
-              <button
-                onClick={addPress}
-                className="flex items-center gap-1.5 text-sm text-primary hover:text-primary/80 border border-primary/20 hover:border-primary/40 bg-primary/5 px-3 py-1.5 rounded-lg transition-all"
-              >
+              <button onClick={addDraftPress} className="flex items-center gap-1.5 text-sm text-primary hover:text-primary/80 border border-primary/20 hover:border-primary/40 bg-primary/5 px-3 py-1.5 rounded-lg transition-all">
                 <MdAdd className="text-base" /> Add Feature
               </button>
             )}
           </div>
 
-          {editMode ? (
+          {editMode && draft ? (
             <div className="space-y-3">
-              {draft.pressFeatures.map(p => (
+              {(draft.pressFeatures || []).map((p, idx) => (
                 <PressItem
-                  key={p.id}
+                  key={idx}
                   item={p}
-                  onChange={updated => updatePress(p.id, updated)}
-                  onDelete={() => deletePress(p.id)}
+                  onChange={updated => updateDraftPress(idx, updated)}
+                  onDelete={() => removeDraftPress(idx)}
                 />
               ))}
-              {draft.pressFeatures.length === 0 && (
+              {(!draft.pressFeatures || draft.pressFeatures.length === 0) && (
                 <p className="text-center text-muted text-sm py-8">No press features yet.</p>
               )}
             </div>
           ) : (
             <div className="space-y-3">
-              {founder.pressFeatures.map((p, idx) => (
-                <motion.a
-                  key={p.id}
+              {(founder?.pressFeatures || []).map((p, idx) => (
+                <a
+                  key={p._id || idx}
                   href={p.url}
                   target="_blank"
                   rel="noreferrer"
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: idx * 0.08 }}
                   className="flex items-start gap-4 p-4 bg-darker border border-border rounded-xl hover:border-primary/30 transition-all group"
                 >
                   <div className="w-10 h-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center flex-shrink-0">
                     <MdNewspaper className="text-primary text-lg" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-white font-medium text-sm truncate group-hover:text-primary transition-colors">{p.headline}</p>
-                    <p className="text-muted text-xs mt-0.5">{p.publication} · {p.year}</p>
+                    <p className="text-white font-medium text-sm group-hover:text-primary transition-colors truncate">
+                      {p.quote || p.headline}
+                    </p>
+                    <p className="text-muted text-xs mt-0.5">{p.outlet || p.publication} · {p.year}</p>
                   </div>
-                </motion.a>
+                </a>
               ))}
+              {(!founder?.pressFeatures || founder.pressFeatures.length === 0) && (
+                <p className="text-center text-muted text-sm py-8">No press features yet. Click Edit Profile to add.</p>
+              )}
             </div>
           )}
         </motion.div>
@@ -602,42 +617,35 @@ export default function AdminFounder() {
 
       {/* ── Quick Facts Tab ──────────────────────────────────────────────── */}
       {activeTab === 'facts' && (
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-card border border-border rounded-xl p-6"
-        >
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="bg-card border border-border rounded-xl p-6">
           <div className="flex items-center justify-between mb-5">
             <SectionHeader icon={MdLightbulb} title="Quick Facts" />
             {editMode && (
-              <button
-                onClick={addFact}
-                className="flex items-center gap-1.5 text-sm text-primary hover:text-primary/80 border border-primary/20 hover:border-primary/40 bg-primary/5 px-3 py-1.5 rounded-lg transition-all"
-              >
+              <button onClick={addDraftFact} className="flex items-center gap-1.5 text-sm text-primary hover:text-primary/80 border border-primary/20 hover:border-primary/40 bg-primary/5 px-3 py-1.5 rounded-lg transition-all">
                 <MdAdd className="text-base" /> Add Fact
               </button>
             )}
           </div>
 
-          {editMode ? (
+          {editMode && draft ? (
             <div className="space-y-3">
-              {draft.quickFacts.map(f => (
+              {(draft.quickFacts || []).map((f, idx) => (
                 <FactItem
-                  key={f.id}
+                  key={idx}
                   item={f}
-                  onChange={updated => updateFact(f.id, updated)}
-                  onDelete={() => deleteFact(f.id)}
+                  onChange={updated => updateDraftFact(idx, updated)}
+                  onDelete={() => removeDraftFact(idx)}
                 />
               ))}
-              {draft.quickFacts.length === 0 && (
+              {(!draft.quickFacts || draft.quickFacts.length === 0) && (
                 <p className="text-center text-muted text-sm py-8">No quick facts yet.</p>
               )}
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-              {founder.quickFacts.map((f, idx) => (
+              {(founder?.quickFacts || []).map((f, idx) => (
                 <motion.div
-                  key={f.id}
+                  key={idx}
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: idx * 0.06 }}
@@ -647,6 +655,9 @@ export default function AdminFounder() {
                   <p className="text-muted text-xs mt-1">{f.label}</p>
                 </motion.div>
               ))}
+              {(!founder?.quickFacts || founder.quickFacts.length === 0) && (
+                <p className="sm:col-span-3 text-center text-muted text-sm py-8">No quick facts yet. Click Edit Profile to add.</p>
+              )}
             </div>
           )}
         </motion.div>
@@ -654,8 +665,15 @@ export default function AdminFounder() {
 
       {/* ── Modals ──────────────────────────────────────────────────────── */}
       <AnimatePresence>
+        {confirmDelete && (
+          <ConfirmDialog
+            message="Delete this milestone? This cannot be undone."
+            onConfirm={() => handleDeleteMilestone(confirmDelete)}
+            onCancel={() => setConfirmDelete(null)}
+          />
+        )}
         {toast && (
-          <Toast message={toast} onClose={() => setToast(null)} />
+          <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />
         )}
       </AnimatePresence>
     </div>

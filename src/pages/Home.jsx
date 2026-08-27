@@ -21,7 +21,7 @@ const Home = () => {
       <ListenOnSection />
       <AboutSnippet />
       <PressSection />
-      <LatestBlogs />
+      {/* <LatestBlogs /> */}
       <GuestSpotlight />
       <NewsletterSection />
     </>

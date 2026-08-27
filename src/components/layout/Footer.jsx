@@ -136,7 +136,7 @@ const Footer = () => {
               </li>
               <li className="flex items-start gap-3 text-muted text-sm">
                 <FiMapPin size={15} className="text-primary mt-0.5 flex-shrink-0" />
-                <span>New Delhi, India</span>
+                <span>Kolkata, India</span>
               </li>
             </ul>
 

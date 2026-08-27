@@ -74,7 +74,7 @@ const Founder = () => {
   return (
     <>
       <SEOHead
-        title="Anku Goyal — Founder"
+        title="Anku Goyal - Founder"
         description="Meet Anku Goyal, Financial Journalist and Founder of IndiaPodcasts. Her journey from journalism to building India's premier podcast network."
       />
 
@@ -95,7 +95,7 @@ const Founder = () => {
             >
               <div className="relative">
                 <Avatar
-                  src="https://randomuser.me/api/portraits/women/90.jpg"
+                  src="https://pbs.twimg.com/profile_images/1384203862198743053/a1lkOOjj.jpg"
                   alt="Anku Goyal"
                   size="2xl"
                   className="border-primary w-40 h-40 md:w-52 md:h-52"
@@ -123,7 +123,7 @@ const Founder = () => {
               </p>
               <p className="text-gray-300 leading-relaxed max-w-2xl mb-6">
                 Anku Goyal is a Financial Journalist who founded IndiaPodcasts
-                in 2020 with a single vision — to give every voice a platform.
+                in 2020 with a single vision - to give every voice a platform.
                 With a background in financial journalism and a passion for
                 authentic storytelling, she has built India's premier
                 independent podcast network from the ground up.
@@ -183,7 +183,7 @@ const Founder = () => {
       <Container className="py-14">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
 
-          {/* Left — Timeline + Press */}
+          {/* Left - Timeline + Press */}
           <div className="lg:col-span-2">
 
             {/* Journey Timeline */}

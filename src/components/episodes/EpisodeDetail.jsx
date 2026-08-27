@@ -400,7 +400,7 @@ const UnifiedPlayer = ({ episode, thumbnail }) => {
             transition={{ duration: 0.3 }}
           >
             {!isPlaying ? (
-              /* Pre-play state — show thumbnail with play button */
+              /* Pre-play state - show thumbnail with play button */
               <div className="relative" style={{ aspectRatio: "16/9" }}>
                 {/* Blurred thumbnail background */}
                 <div
@@ -450,7 +450,7 @@ const UnifiedPlayer = ({ episode, thumbnail }) => {
                 </div>
               </div>
             ) : (
-              /* Playing state — YouTube iframe (audio only visually) */
+              /* Playing state - YouTube iframe (audio only visually) */
               <div className="relative bg-dark">
                 {/* Blurred bg */}
                 <div
@@ -484,7 +484,7 @@ const UnifiedPlayer = ({ episode, thumbnail }) => {
                     </p>
                   </div>
 
-                  {/* YouTube iframe — audio only (height 0 shows controls) */}
+                  {/* YouTube iframe - audio only (height 0 shows controls) */}
                   <div className="w-full rounded-xl overflow-hidden bg-card/50">
                     <iframe
                       src={audioEmbedUrl}

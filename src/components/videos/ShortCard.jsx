@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { FiPlay, FiX, FiExternalLink } from "react-icons/fi";
+import { motion } from "framer-motion";
+import { FiPlay, FiExternalLink } from "react-icons/fi";
 import {
   FaYoutube,
   FaInstagram,
@@ -81,8 +81,8 @@ const resolveThumbnail = (short) => {
 
 // ─────────────────────────────────────────────────────────────
 
-const ShortCard = ({ short }) => {
-  const [isPlaying, setIsPlaying] = useState(false);
+const ShortCard = ({ short, onOpen }) => {
+  // const [isPlaying, setIsPlaying] = useState(false);
 
   const platform = PLATFORMS[short.platform] || PLATFORMS.youtube;
   const canEmbed = short.platform === "youtube" && short.embedId;
@@ -92,55 +92,126 @@ const ShortCard = ({ short }) => {
   const title = String(short.title || "");
   const views = String(short.views || "0");
 
-  const handleClick = () => {
-    if (canEmbed) {
-      setIsPlaying(true);
-    } else {
-      window.open(String(short.url || ""), "_blank", "noopener,noreferrer");
-    }
-  };
+  // const handleClick = () => {
+  //   if (canEmbed) {
+  //     setIsPlaying(true);
+  //   } else {
+  //     window.open(String(short.url || ""), "_blank", "noopener,noreferrer");
+  //   }
+  // };
 
   return (
     <>
       {/* ── Card ──────────────────────────────────────────── */}
       <motion.div
-        whileHover={{ y: -6, scale: 1.02 }}
+        whileHover={{ y: -6 }}
         transition={{ duration: 0.25 }}
-        onClick={handleClick}
-        className="flex-shrink-0 cursor-pointer"
-        style={{ width: "160px" }}
+        onClick={onOpen}
+        className="w-full cursor-pointer"
       >
-        {/* Vertical Thumbnail — 9:16 */}
         <div
-          className="relative rounded-2xl overflow-hidden border border-border hover:border-primary/50 transition-all duration-300 bg-card"
-          style={{ aspectRatio: "9/16" }}
+          className="
+      group
+      relative
+      w-full
+      aspect-[9/16]
+      overflow-hidden
+      rounded-2xl
+      bg-card
+      border
+      border-white/10
+      shadow-xl
+      transition-all
+      duration-300
+      hover:border-white/20
+      hover:shadow-2xl
+    "
         >
-          {/* Background image */}
+          {/* Thumbnail */}
           <img
             src={thumbnail}
             alt={title}
-            className="w-full h-full object-cover"
+            className="
+        absolute
+        inset-0
+        w-full
+        h-full
+        object-cover
+        transition-transform
+        duration-700
+        ease-out
+        group-hover:scale-110
+      "
             onError={(e) => {
-              // Fallback for YouTube
-              if (short.platform === "youtube" && short.embedId) {
-                if (e.target.src.includes("hqdefault")) {
-                  e.target.src = `https://img.youtube.com/vi/${short.embedId}/mqdefault.jpg`;
-                } else {
-                  e.target.src = `https://picsum.photos/seed/${short._id || "s"}/400/700`;
-                }
+              if (
+                short.platform === "youtube" &&
+                short.embedId &&
+                e.target.src.includes("hqdefault")
+              ) {
+                e.target.src = `https://img.youtube.com/vi/${short.embedId}/mqdefault.jpg`;
               } else {
-                e.target.src = `https://picsum.photos/seed/${short._id || "s"}/400/700`;
+                e.target.src = `https://picsum.photos/seed/${short._id || short.id || "short"
+                  }/400/700`;
               }
             }}
           />
 
-          {/* Dark gradient overlay */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/30" />
+          {/* Overall dark overlay */}
+          <div
+            className="
+        absolute
+        inset-0
+        bg-black/10
+        group-hover:bg-black/20
+        transition-colors
+        duration-300
+      "
+          />
 
-          {/* Platform badge — top left */}
-          <div className="absolute top-2.5 left-2.5">
+          {/* Top gradient */}
+          <div
+            className="
+        absolute
+        inset-x-0
+        top-0
+        h-32
+        bg-gradient-to-b
+        from-black/70
+        via-black/20
+        to-transparent
+        pointer-events-none
+      "
+          />
+
+          {/* Bottom gradient */}
+          <div
+            className="
+        absolute
+        inset-x-0
+        bottom-0
+        h-64
+        bg-gradient-to-t
+        from-black
+        via-black/70
+        to-transparent
+        pointer-events-none
+      "
+          />
+
+          {/* ── Platform badge ─────────────────────────────── */}
+          <div className="absolute top-3 left-3">
             <div
-              className="flex items-center gap-1 px-2 py-1 rounded-full text-white text-xs font-bold"
+              className="
+          flex
+          items-center
+          gap-1.5
+          px-2.5
+          py-1.5
+          rounded-full
+          backdrop-blur-md
+          text-[11px]
+          font-bold
+        "
               style={{
                 backgroundColor: platform.bg,
                 border: `1px solid ${platform.border}`,
@@ -152,114 +223,142 @@ const ShortCard = ({ short }) => {
             </div>
           </div>
 
-          {/* Views — top right */}
-          <div className="absolute top-2.5 right-2.5 bg-black/60 backdrop-blur-sm rounded-full px-2 py-0.5 flex items-center gap-1">
-            <span className="text-white text-xs font-medium">{views}</span>
+          {/* ── Views ──────────────────────────────────────── */}
+          <div
+            className="
+        absolute
+        top-3
+        right-3
+        px-2.5
+        py-1
+        rounded-full
+        bg-black/60
+        backdrop-blur-md
+        border
+        border-white/10
+      "
+          >
+            <span className="text-white text-[11px] font-semibold">
+              {views}
+            </span>
           </div>
 
-          {/* Center play button */}
+          {/* ── Center Play / External button ─────────────── */}
           <div className="absolute inset-0 flex items-center justify-center">
             <motion.div
-              whileHover={{ scale: 1.15 }}
-              className="w-12 h-12 rounded-full flex items-center justify-center shadow-2xl"
-              style={{ backgroundColor: platform.color }}
+              initial={{ scale: 0.95, opacity: 0.9 }}
+              whileHover={{
+                scale: 1.12,
+              }}
+              className="
+          w-14
+          h-14
+          rounded-full
+          flex
+          items-center
+          justify-center
+          shadow-2xl
+          backdrop-blur-sm
+          transition-all
+        "
+              style={{
+                backgroundColor: platform.color,
+                boxShadow: `0 10px 40px ${platform.color}55`,
+              }}
             >
               {canEmbed ? (
-                <FiPlay size={20} className="text-white ml-0.5" />
+                <FiPlay
+                  size={22}
+                  className="text-white ml-0.5"
+                  strokeWidth={2.5}
+                />
               ) : (
-                <FiExternalLink size={16} className="text-white" />
+                <FiExternalLink
+                  size={19}
+                  className="text-white"
+                  strokeWidth={2.5}
+                />
               )}
             </motion.div>
           </div>
 
-          {/* Category — above title */}
-          <div className="absolute bottom-10 left-2.5 right-2.5">
-            <span
-              className="text-xs font-bold px-2 py-0.5 rounded-full inline-block"
-              style={{
-                backgroundColor: `${catColor}30`,
-                color: catColor,
-                border: `1px solid ${catColor}50`,
-              }}
-            >
-              {catLabel}
-            </span>
-          </div>
+          {/* ── Bottom content ─────────────────────────────── */}
+          <div className="absolute bottom-0 left-0 right-0 p-3.5">
+            {/* Category */}
+            {catLabel && (
+              <span
+                className="
+            inline-flex
+            items-center
+            px-2.5
+            py-1
+            rounded-full
+            text-[10px]
+            font-bold
+            mb-2
+            backdrop-blur-sm
+          "
+                style={{
+                  backgroundColor: `${catColor}25`,
+                  color: catColor,
+                  border: `1px solid ${catColor}50`,
+                }}
+              >
+                {catLabel}
+              </span>
+            )}
 
-          {/* Title — bottom */}
-          <div className="absolute bottom-2.5 left-2.5 right-2.5">
-            <p className="text-white text-xs font-semibold leading-tight line-clamp-2">
+            {/* Title */}
+            <p
+              className="
+          text-white
+          text-sm
+          font-bold
+          leading-snug
+          line-clamp-3
+        "
+            >
               {title}
             </p>
-          </div>
-        </div>
 
-        {/* External link hint */}
-        {!canEmbed && (
-          <div className="mt-2 flex items-center justify-center gap-1 text-muted text-xs">
-            <FiExternalLink size={10} />
-            <span>Opens on {platform.label}</span>
+            {/* Platform action */}
+            {/* <div className="flex items-center gap-1.5 mt-2 text-white/50">
+              {canEmbed ? (
+                <>
+                  <FiPlay size={10} fill="currentColor" />
+                  <span className="text-[10px]">
+                    Play here
+                  </span>
+                </>
+              ) : (
+                <>
+                  <FiExternalLink size={10} />
+                  <span className="text-[10px]">
+                    View on {platform.label}
+                  </span>
+                </>
+              )}
+            </div> */}
           </div>
-        )}
+
+          {/* Hover border */}
+          <div
+            className="
+        absolute
+        inset-0
+        rounded-2xl
+        border
+        border-transparent
+        group-hover:border-white/20
+        transition-colors
+        duration-300
+        pointer-events-none
+      "
+          />
+        </div>
       </motion.div>
 
-      {/* ── YouTube Embed Modal ────────────────────────────── */}
-      <AnimatePresence>
-        {isPlaying && canEmbed && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm p-4"
-            onClick={() => setIsPlaying(false)}
-          >
-            <motion.div
-              initial={{ scale: 0.85, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.85, opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              className="relative bg-dark rounded-3xl overflow-hidden shadow-2xl border border-border"
-              style={{ width: "min(380px, 90vw)", aspectRatio: "9/16" }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Close */}
-              <button
-                onClick={() => setIsPlaying(false)}
-                className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-dark/80 backdrop-blur-sm border border-border flex items-center justify-center text-white hover:text-primary transition-colors"
-              >
-                <FiX size={18} />
-              </button>
 
-              {/* YouTube Shorts embed */}
-              <iframe
-                src={`https://www.youtube.com/embed/${short.embedId}?autoplay=1&loop=1&rel=0&modestbranding=1&playlist=${short.embedId}`}
-                title={title}
-                frameBorder="0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                className="w-full h-full"
-              />
-
-              {/* Bottom info */}
-              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-dark to-transparent p-4 pointer-events-none">
-                <p className="text-white text-sm font-semibold line-clamp-2">
-                  {title}
-                </p>
-                <a
-                  href={String(short.url || "")}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1 text-primary text-xs mt-1 hover:underline pointer-events-auto"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <FiExternalLink size={11} />
-                  Watch on YouTube
-                </a>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </>
   );
 };

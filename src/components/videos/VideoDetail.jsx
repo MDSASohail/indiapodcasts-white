@@ -37,11 +37,14 @@ const VideoDetail = ({ video }) => {
 
   // Related videos from redux store
   const { all } = useSelector((state) => state.videos);
-  // Show ALL other videos — sorted by date
+  
+  // Show ALL other videos - sorted by date
   const related = all
     .filter((v) => (v._id || v.id) !== (video._id || video.id))
     .sort((a, b) => new Date(resolveDate(b)) - new Date(resolveDate(a)))
     .slice(0, 10);
+
+    console.log("Related ", related)
 
   const handleShare = () => {
     if (navigator.share) {
@@ -55,7 +58,7 @@ const VideoDetail = ({ video }) => {
   const getRelatedThumbnail = (v) => {
     if (v.thumbnail?.url) return v.thumbnail.url;
     if (typeof v.thumbnail === "string") return v.thumbnail;
-    return `https://img.youtube.com/vi/${v.youtubeId || "dQw4w9WgXcQ"}/mqdefault.jpg`;
+    return `https://img.youtube.com/vi/${v.youtubeId || "rKrfrQ3byco"}/mqdefault.jpg`;
   };
 
   return (
@@ -152,7 +155,7 @@ const VideoDetail = ({ video }) => {
             </div>
 
             {/* Related Videos */}
-            {/* Related Videos — scrollable */}
+            {/* Related Videos - scrollable */}
             {related.length > 0 && (
               <div className="bg-card border border-border rounded-2xl overflow-hidden">
                 <div className="px-5 py-4 border-b border-border flex items-center justify-between">
@@ -306,7 +309,7 @@ export default VideoDetail;
 //   const getRelatedThumbnail = (v) => {
 //     if (v.thumbnail?.url) return v.thumbnail.url;
 //     if (typeof v.thumbnail === "string") return v.thumbnail;
-//     return `https://img.youtube.com/vi/${v.youtubeId || "dQw4w9WgXcQ"}/mqdefault.jpg`;
+//     return `https://img.youtube.com/vi/${v.youtubeId || "rKrfrQ3byco"}/mqdefault.jpg`;
 //   };
 
 //   return (

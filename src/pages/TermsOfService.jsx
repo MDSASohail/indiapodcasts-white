@@ -39,7 +39,7 @@ const TermsOfService = () => {
     <>
       <SEOHead
         title="Terms of Service"
-        description="IndiaPodcasts Terms of Service — Read our terms and conditions for using our website and services."
+        description="IndiaPodcasts Terms of Service - Read our terms and conditions for using our website and services."
       />
 
       {/* Hero */}
@@ -425,13 +425,13 @@ const TermsOfService = () => {
             </p>
             <div className="mt-4 bg-darker border border-border rounded-xl p-5">
               <p className="text-white font-semibold text-sm mb-3">
-                IndiaPodcasts — Legal Team
+                IndiaPodcasts - Legal Team
               </p>
               <BulletList
                 items={[
                   "Email: contact@indiapodcasts.in",
                   "Website: indiapodcasts.in/contact",
-                  "Address: New Delhi, India",
+                  "Address: Kolkata, India",
                   "Response Time: Within 30 business days",
                 ]}
               />

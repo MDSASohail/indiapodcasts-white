@@ -129,7 +129,7 @@ const BlogDetail = ({ blog }) => {
             </p>
             {block.author && (
               <p className="text-primary text-sm font-semibold">
-                — {block.author}
+                - {block.author}
               </p>
             )}
           </blockquote>

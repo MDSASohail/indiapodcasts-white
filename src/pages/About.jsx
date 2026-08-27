@@ -34,7 +34,7 @@ const About = () => {
     <>
       <SEOHead
         title="About"
-        description="Learn about IndiaPodcasts — India's National Audio-Video Podcast Channel founded by Anku Goyal in 2020."
+        description="Learn about IndiaPodcasts - India's National Audio-Video Podcast Channel founded by Anku Goyal in 2020."
       />
 
       {/* Hero */}
@@ -120,14 +120,14 @@ const About = () => {
               <span className="gradient-text">You Want To Say"</span>
             </h2>
             <p className="text-gray-300 leading-relaxed mb-4">
-              IndiaPodcasts was born from a simple belief — every voice
+              IndiaPodcasts was born from a simple belief - every voice
               deserves to be heard. Founded in 2020 by Financial Journalist
               Anku Goyal, we set out to create a platform where India's most
               important conversations could happen openly and authentically.
             </p>
             <p className="text-gray-300 leading-relaxed mb-4">
               From health professionals to political analysts, from Bollywood
-              stars to financial experts — our guests represent the full
+              stars to financial experts - our guests represent the full
               diversity of India's intellectual and creative landscape.
             </p>
             <p className="text-gray-300 leading-relaxed mb-8">
@@ -201,32 +201,33 @@ const About = () => {
           <p className="text-muted text-center mb-8">
             Available on all major podcast platforms
           </p>
-          <div className="grid grid-cols-3 md:grid-cols-6 gap-4">
-            {LISTEN_ON.map((platform, i) => (
-              <motion.a
-                key={platform.id}
-                href={platform.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                initial={{ opacity: 0, scale: 0.8 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.3, delay: i * 0.07 }}
-                whileHover={{ y: -5, scale: 1.05 }}
-                className="flex flex-col items-center gap-2 bg-darker border border-border rounded-2xl p-4 hover:border-primary/40 transition-all duration-300"
-              >
-                <div
-                  className="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold"
-                  style={{ backgroundColor: platform.color }}
-                >
-                  {platform.label.charAt(0)}
-                </div>
-                <span className="text-white text-xs font-medium text-center leading-tight">
-                  {platform.label}
-                </span>
-              </motion.a>
-            ))}
-          </div>
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(120px,1fr))] justify-center gap-4">
+  {LISTEN_ON.map((platform, i) => (
+    <motion.a
+      key={platform.id}
+      href={platform.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      initial={{ opacity: 0, scale: 0.8 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.3, delay: i * 0.07 }}
+      whileHover={{ y: -5, scale: 1.05 }}
+      className="flex flex-col items-center justify-center gap-2 bg-darker border border-border rounded-2xl p-4 hover:border-primary/40 transition-all duration-300"
+    >
+      <div
+        className="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold"
+        style={{ backgroundColor: platform.color }}
+      >
+        {platform.label.charAt(0)}
+      </div>
+
+      <span className="text-white text-xs font-medium text-center leading-tight">
+        {platform.label}
+      </span>
+    </motion.a>
+  ))}
+</div>
         </motion.div>
 
         {/* CTA */}

@@ -37,7 +37,7 @@ const EpisodeMiniCard = ({ episode }) => {
     const date = resolveDate(episode);
 
     return (
-        <Link to={`/episodes/${episode.slug || ""}`}>
+        <Link to={`/episodes/${episode._id || ""}`}>
             <motion.div
                 whileHover={{ y: -4 }}
                 transition={{ duration: 0.25 }}
@@ -103,7 +103,7 @@ const VideoMiniCard = ({ video }) => {
         : typeof video.views === "number" ? `${video.views}` : "0";
 
     return (
-        <Link to={`/videos/${video.slug || ""}`}>
+        <Link to={`/watch/${video._id || ""}?type=video`}>
             <motion.div
                 whileHover={{ y: -4 }}
                 transition={{ duration: 0.25 }}
@@ -320,7 +320,7 @@ const GuestDetailPage = () => {
     return (
         <>
             <SEOHead
-                title={`${guest.name || ""} — Guest`}
+                title={`${guest.name || ""} - Guest`}
                 description={guest.bio || ""}
                 image={photo}
             />

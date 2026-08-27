@@ -138,6 +138,10 @@ const shortsSlice = createSlice({
     loading: false,
     error: null,
     usingFallback: true,
+    adminAll: [],
+    adminTotal: 0,
+    adminLoading: false,
+    adminError: null,
   },
   reducers: {
     setCategory: (state, action) => {
@@ -165,9 +169,86 @@ const shortsSlice = createSlice({
       .addCase(fetchShorts.rejected, (state) => {
         state.loading = false;
         state.usingFallback = true;
+      })
+      .addCase(adminFetchAllShorts.pending, (state) => {
+        state.adminLoading = true
+        state.adminError = null
+      })
+      .addCase(adminFetchAllShorts.fulfilled, (state, action) => {
+        state.adminLoading = false
+        state.adminAll = action.payload.data || []
+        state.adminTotal = action.payload.pagination?.total || 0
+      })
+      .addCase(adminFetchAllShorts.rejected, (state, action) => {
+        state.adminLoading = false
+        state.adminError = action.payload
+      })
+      .addCase(adminCreateShort.fulfilled, (state, action) => {
+        state.adminAll.unshift(action.payload)
+        state.adminTotal += 1
+      })
+      .addCase(adminUpdateShort.fulfilled, (state, action) => {
+        const idx = state.adminAll.findIndex(s => s._id === action.payload._id)
+        if (idx !== -1) state.adminAll[idx] = action.payload
+      })
+      .addCase(adminDeleteShort.fulfilled, (state, action) => {
+        state.adminAll = state.adminAll.filter(s => s._id !== action.payload)
+        state.adminTotal -= 1
       });
   },
 });
 
 export const { setCategory } = shortsSlice.actions;
 export default shortsSlice.reducer;
+
+
+// ─── ADD BELOW EXISTING THUNKS ────────────────────────────────────────────────
+
+export const adminFetchAllShorts = createAsyncThunk(
+  'shorts/adminFetchAll',
+  async (params = {}, { rejectWithValue }) => {
+    try {
+      const query = new URLSearchParams({ limit: 100, ...params }).toString()
+      const res = await api.get(`/shorts?${query}`)
+      return res.data
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || 'Failed to fetch shorts')
+    }
+  }
+)
+
+export const adminCreateShort = createAsyncThunk(
+  'shorts/adminCreate',
+  async (data, { rejectWithValue }) => {
+    try {
+      const res = await api.post('/shorts', data)
+      return res.data.data
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || 'Failed to create short')
+    }
+  }
+)
+
+export const adminUpdateShort = createAsyncThunk(
+  'shorts/adminUpdate',
+  async ({ id, data }, { rejectWithValue }) => {
+    try {
+      const res = await api.put(`/shorts/${id}`, data)
+      return res.data.data
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || 'Failed to update short')
+    }
+  }
+)
+
+export const adminDeleteShort = createAsyncThunk(
+  'shorts/adminDelete',
+  async (id, { rejectWithValue }) => {
+    try {
+      await api.delete(`/shorts/${id}`)
+      return id
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || 'Failed to delete short')
+    }
+  }
+)

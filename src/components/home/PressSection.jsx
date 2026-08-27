@@ -102,7 +102,7 @@ const PressSection = () => {
 
               {/* Outlet name */}
               <p className="text-muted text-xs mt-4">
-                — {item.outlet}
+                - {item.outlet}
               </p>
             </motion.div>
           ))}

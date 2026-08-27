@@ -252,7 +252,7 @@ const EpisodeDetailNew = ({ episode }) => {
               />
             </div>
 
-            {/* Related Episodes — scrollable */}
+            {/* Related Episodes - scrollable */}
             {related.length > 0 && (
               <div className="bg-card border border-border rounded-2xl overflow-hidden">
                 <div className="px-5 py-4 border-b border-border flex items-center justify-between">

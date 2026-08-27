@@ -41,8 +41,10 @@ const WatchDetailPage = () => {
   }, [slug, type, dispatch]);
 
   useEffect(() => {
-    if (epError || vidError) navigate("/watch");
+    // if (epError || vidError) navigate("/watch");
   }, [epError, vidError]);
+
+  console.log("Dettails", epError, vidError)
 
   if (epLoading || vidLoading) {
     return (

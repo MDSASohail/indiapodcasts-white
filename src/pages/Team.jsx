@@ -11,7 +11,6 @@ import {
   FiCalendar,
   FiMail,
 } from "react-icons/fi";
-import { team } from "@data/team";
 import generateMediaKit from "@utils/generateMediaKit";
 import { SOCIAL_LINKS } from "@utils/constants";
 import SEOHead from "@components/seo/SEOHead";
@@ -42,7 +41,7 @@ const timeline = [
   {
     year: "2022",
     title: "Featured on Moneycontrol & Brut.",
-    desc: "IndiaPodcasts was featured on Moneycontrol and Brut. India — two of India's most respected media platforms.",
+    desc: "IndiaPodcasts was featured on Moneycontrol and Brut. India - two of India's most respected media platforms.",
     color: "#8B5CF6",
   },
   {
@@ -112,57 +111,58 @@ const TeamCard = ({ member, i }) => (
 
 const Team = () => {
   const dispatch = useDispatch();
-  const { all: team, loading: teamLoading } = useSelector((state) => state.team);
-  const { data: founderData, loading: founderLoading } = useSelector((state) => state.founder);
-
-  useEffect(() => {
-    dispatch(fetchTeam());
-    dispatch(fetchFounder());
-  }, [dispatch]);
-
-
+  const { all: members, loading: teamLoading } = useSelector((state) => state.team);
+  const { data: founder, loading: founderLoading } = useSelector((state) => state.founder);
   
- 
+  // useEffect(() => {
+  //   dispatch(fetchTeam());
+  //   dispatch(fetchFounder());
+  // }, [dispatch]);
+
+
+
+//  console.log("Team", team)
 
   // Use fallback data while API loads
-  const founder = founderData || {
-    name: "Anku Goyal",
-    title: "Financial Journalist & Founder, IndiaPodcasts",
-    bio: "Anku Goyal is a Financial Journalist who founded IndiaPodcasts in 2020 with a single vision — to give every voice a platform.",
-    photo: { url: "https://media.licdn.com/dms/image/v2/C4D03AQH2QrSEpcpJiA/profile-displayphoto-shrink_800_800/profile-displayphoto-shrink_800_800/0/1602722396986?e=1786579200&v=beta&t=34NQpkii6p5DBjF_OSLpQr2LnZLGVZW31iOj4_PPNXQ" },
-    linkedin: "https://linkedin.com",
-    twitter: "https://twitter.com",
-    instagram: "https://instagram.com",
-    milestones: [
-      { year: "2020", title: "Founded IndiaPodcasts", description: "Launched IndiaPodcasts as a National Audio-Video Podcast Channel.", color: "#F5C518" },
-      { year: "2021", title: "First 50 Episodes", description: "Crossed the 50-episode milestone.", color: "#10B981" },
-      { year: "2022", title: "Featured on Moneycontrol & Brut.", description: "Featured on two of India's most respected media platforms.", color: "#8B5CF6" },
-      { year: "2023", title: "Crossed 50,000 Listeners", description: "The community grew to over 50,000 active listeners.", color: "#EF4444" },
-      { year: "2024", title: "Multi-Platform Expansion", description: "Expanded to 6 major podcast platforms.", color: "#F5C518" },
-    ],
-    quickFacts: [
-      { label: "Role", value: "Financial Journalist" },
-      { label: "Founded", value: "2020" },
-      { label: "Episodes", value: "100+" },
-      { label: "Listeners", value: "50,000+" },
-      { label: "Platforms", value: "6 Platforms" },
-    ],
-  };
+  // const founder = founderData || {
+  //   name: "Anku Goyal",
+  //   title: "Financial Journalist & Founder, IndiaPodcasts",
+  //   bio: "Anku Goyal is a Financial Journalist who founded IndiaPodcasts in 2020 with a single vision - to give every voice a platform.",
+  //   photo: "https://pbs.twimg.com/profile_images/1384203862198743053/a1lkOOjj.jpg",
+  //   linkedin: "https://linkedin.com",
+  //   twitter: "https://twitter.com",
+  //   instagram: "https://instagram.com",
+  //   milestones: [
+  //     { year: "2020", title: "Founded IndiaPodcasts", description: "Launched IndiaPodcasts as a National Audio-Video Podcast Channel.", color: "#F5C518" },
+  //     { year: "2021", title: "First 50 Episodes", description: "Crossed the 50-episode milestone.", color: "#10B981" },
+  //     { year: "2022", title: "Featured on Moneycontrol & Brut.", description: "Featured on two of India's most respected media platforms.", color: "#8B5CF6" },
+  //     { year: "2023", title: "Crossed 50,000 Listeners", description: "The community grew to over 50,000 active listeners.", color: "#EF4444" },
+  //     { year: "2024", title: "Multi-Platform Expansion", description: "Expanded to 6 major podcast platforms.", color: "#F5C518" },
+  //   ],
+  //   quickFacts: [
+  //     { label: "Role", value: "Financial Journalist" },
+  //     { label: "Founded", value: "2020" },
+  //     { label: "Episodes", value: "100+" },
+  //     { label: "Listeners", value: "50,000+" },
+  //     { label: "Platforms", value: "6 Platforms" },
+  //   ],
+  // };
 
-  const fallbackTeam = [
-    { _id: "1", name: "Chetna Chauhan", role: "Content Producer", photo: { url: "https://indiapodcasts.in/wp-content/uploads/elementor/thumbs/Chetna-Chauhan-paj4ke423oz41lfkv6q75dutoe4kf7otj8arv98u80.jpg" }, bio: "Chetna handles content production and ensures every episode is polished.", linkedin: "", twitter: "", instagram: "" },
-    { _id: "2", name: "Manish Kushalka", role: "Video Editor", photo: { url: "https://indiapodcasts.in/wp-content/uploads/elementor/thumbs/Manish-Kushalka-paj4gy1d1k99h2fszp3g095z9j447609266oiqct1c.jpg" }, bio: "Manish brings the visual storytelling of IndiaPodcasts to life.", linkedin: "", twitter: "", instagram: "" },
-    { _id: "3", name: "Shreya Tiwari", role: "Social Media Manager", photo: { url: "https://indiapodcasts.in/wp-content/uploads/elementor/thumbs/Shreeya-Tiwari-p6fcb9lwtc1igg68fo2sr3buoct0cqc7e2s2zvdzi8.jpg" }, bio: "Shreya manages IndiaPodcasts presence across all social media platforms.", linkedin: "", twitter: "", instagram: "" },
-    { _id: "4", name: "Karan Kapoor", role: "Audio Engineer", photo: { url: "https://indiapodcasts.in/wp-content/uploads/elementor/thumbs/Karan-Kapoor-p6fcbbhl70433o3i4ow1w2urv4jqs4jo2c31yfb75s.jpg" }, bio: "Karan ensures every episode sounds crystal clear.", linkedin: "", twitter: "", instagram: "" },
-    { _id: "5", name: "Shamik Mukhrji", role: "Research Analyst", photo: { url: "https://indiapodcasts.in/wp-content/uploads/elementor/thumbs/SHAMIK-MUKHERJI-p6fcbg6s56aippwod8x6qjo2u1wkum2bqzchct48ao.jpg" }, bio: "Shamik dives deep into research to bring credibility to every episode.", linkedin: "", twitter: "", instagram: "" },
-    { _id: "6", name: "Rajesh Sonar", role: "Operations Manager", photo: { url: "https://indiapodcasts.in/wp-content/uploads/elementor/thumbs/Rajesh-Sonar-p6fcbf8xyc98e3y1iqik61wm8o17mwyleuozvj5mgw.jpg" }, bio: "Rajesh keeps the IndiaPodcasts machine running smoothly.", linkedin: "", twitter: "", instagram: "" },
-    { _id: "7", name: "Ashish Tripathi", role: "Web Developer", photo: { url: "https://indiapodcasts.in/wp-content/uploads/elementor/thumbs/Ashish-Tripathi-p6fcbajr062ss24va6hfbl3b9qodkffxq7fkh5clc0.jpg" }, bio: "Ashish manages the technical infrastructure.", linkedin: "", twitter: "", instagram: "" },
-  ];
+  // const fallbackTeam = [
+  //   { _id: "1", name: "Chetna Chauhan", role: "Content Producer", photo: "https://indiapodcasts.in/wp-content/uploads/elementor/thumbs/Chetna-Chauhan-paj4ke423oz41lfkv6q75dutoe4kf7otj8arv98u80.jpg", bio: "Chetna handles content production and ensures every episode is polished.", linkedin: "", twitter: "", instagram: "" },
+  //   { _id: "2", name: "Manish Kushalka", role: "Video Editor", photo: "https://indiapodcasts.in/wp-content/uploads/elementor/thumbs/Manish-Kushalka-paj4gy1d1k99h2fszp3g095z9j447609266oiqct1c.jpg", bio: "Manish brings the visual storytelling of IndiaPodcasts to life.", linkedin: "", twitter: "", instagram: "" },
+  //   { _id: "3", name: "Shreya Tiwari", role: "Social Media Manager", photo: "https://indiapodcasts.in/wp-content/uploads/elementor/thumbs/Shreeya-Tiwari-p6fcb9lwtc1igg68fo2sr3buoct0cqc7e2s2zvdzi8.jpg", bio: "Shreya manages IndiaPodcasts presence across all social media platforms.", linkedin: "", twitter: "", instagram: "" },
+  //   { _id: "4", name: "Karan Kapoor", role: "Audio Engineer", photo: "https://indiapodcasts.in/wp-content/uploads/elementor/thumbs/Karan-Kapoor-p6fcbbhl70433o3i4ow1w2urv4jqs4jo2c31yfb75s.jpg", bio: "Karan ensures every episode sounds crystal clear.", linkedin: "", twitter: "", instagram: "" },
+  //   { _id: "5", name: "Shamik Mukhrji", role: "Research Analyst", photo: "https://indiapodcasts.in/wp-content/uploads/elementor/thumbs/SHAMIK-MUKHERJI-p6fcbg6s56aippwod8x6qjo2u1wkum2bqzchct48ao.jpg", bio: "Shamik dives deep into research to bring credibility to every episode.", linkedin: "", twitter: "", instagram: "" },
+  //   { _id: "6", name: "Rajesh Sonar", role: "Operations Manager", photo: "https://indiapodcasts.in/wp-content/uploads/elementor/thumbs/Rajesh-Sonar-p6fcbf8xyc98e3y1iqik61wm8o17mwyleuozvj5mgw.jpg", bio: "Rajesh keeps the IndiaPodcasts machine running smoothly.", linkedin: "", twitter: "", instagram: "" },
+  //   { _id: "7", name: "Ashish Tripathi", role: "Web Developer", photo: "https://indiapodcasts.in/wp-content/uploads/elementor/thumbs/Ashish-Tripathi-p6fcbajr062ss24va6hfbl3b9qodkffxq7fkh5clc0.jpg", bio: "Ashish manages the technical infrastructure.", linkedin: "", twitter: "", instagram: "" },
+  // ];
 
-  const members = team.length > 0 ? team : fallbackTeam;
+  // const members = team.length > 0 ? team : fallbackTeam;
 
-  // console.log("Team", team)
-  // console.log("Members", members)
+  
+
+  
 
   return (
     <>
@@ -192,7 +192,7 @@ const Team = () => {
             </h1>
             <p className="text-muted text-lg max-w-xl">
               Meet the passionate individuals behind India's most impactful
-              podcast network — from the founder's vision to the team that
+              podcast network - from the founder's vision to the team that
               brings it to life every day.
             </p>
           </motion.div>
@@ -222,8 +222,7 @@ const Team = () => {
           <div className="bg-gradient-to-br from-primary/10 via-card to-card border border-primary/30 rounded-3xl p-8 md:p-12">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
 
-              {/* Left — Photo + Quick Actions */}
-              {/* Left — Photo + Quick Actions */}
+              {/* Left - Photo + Quick Actions */}
               <motion.div
                 initial={{ opacity: 0, x: -20 }}
                 whileInView={{ opacity: 1, x: 0 }}
@@ -239,7 +238,7 @@ const Team = () => {
                   {/* Photo */}
                   <div className="relative w-44 h-44 rounded-full overflow-hidden border-4 border-primary shadow-2xl shadow-primary/30 z-10">
                     <img
-                      src={founder.photo.url}
+                      src={founder.photo}
                       alt={founder.name}
                       className="w-full h-full object-cover"
                       onError={(e) => {
@@ -250,13 +249,13 @@ const Team = () => {
                     />
                   </div>
 
-                  {/* Founder Badge — below photo, not overlapping */}
+                  {/* Founder Badge - below photo, not overlapping */}
                   <div className="mt-3 bg-primary text-dark text-xs font-black px-5 py-2 rounded-full shadow-lg tracking-wide uppercase z-10">
                     Founder & Host
                   </div>
                 </div>
 
-                {/* Name + Title — centered under photo */}
+                {/* Name + Title - centered under photo */}
                 <div className="text-center">
                   <p className="text-white font-heading font-black text-xl mb-0.5">
                     {founder.name}
@@ -327,7 +326,7 @@ const Team = () => {
                 </div>
               </motion.div>
 
-              {/* Right — Bio + Timeline + Press + Actions */}
+              {/* Right - Bio + Timeline + Press + Actions */}
               <motion.div
                 initial={{ opacity: 0, x: 20 }}
                 whileInView={{ opacity: 1, x: 0 }}
@@ -345,7 +344,7 @@ const Team = () => {
                 {/* Bio */}
                 <p className="text-gray-300 leading-relaxed mb-4">
                   Anku Goyal is a Financial Journalist who founded IndiaPodcasts
-                  in 2020 with a single vision — to give every voice a platform.
+                  in 2020 with a single vision - to give every voice a platform.
                   With a background in financial journalism and a passion for
                   authentic storytelling, she has built India's premier
                   independent podcast network from the ground up.
@@ -353,7 +352,7 @@ const Team = () => {
                 <p className="text-gray-300 leading-relaxed mb-6">
                   Featured on Moneycontrol and Brut. India, Anku brings together
                   voices from Health & Lifestyle, Finance, Politics, and Art &
-                  Entertainment — creating conversations that matter to every
+                  Entertainment - creating conversations that matter to every
                   Indian.
                 </p>
 
@@ -490,7 +489,7 @@ const Team = () => {
           </h3>
           <p className="text-muted text-base max-w-lg mx-auto mb-8 leading-relaxed">
             Whether you want to be a guest, collaborate, or be part of our
-            growing team — we'd love to hear from you.
+            growing team - we'd love to hear from you.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link to="/contact">

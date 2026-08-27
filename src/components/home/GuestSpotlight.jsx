@@ -95,7 +95,7 @@ const GuestSpotlight = () => {
         {/* Guest Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {featured.map((guest, i) => {
-            // Resolve ALL values before rendering — never pass objects to JSX
+            // Resolve ALL values before rendering - never pass objects to JSX
             const id = String(guest._id || guest.id || i);
             const name = String(guest.name || "");
             const designation = String(guest.designation || "");

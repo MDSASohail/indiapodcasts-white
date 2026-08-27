@@ -3,6 +3,7 @@ import { CATEGORIES, FILTER_OPTIONS } from "@utils/constants";
 import { getCategoryColor } from "@utils/helpers";
 
 const EpisodeFilter = ({ category, sortBy, onCategoryChange, onSortChange }) => {
+  
   return (
     <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between mb-10">
 
