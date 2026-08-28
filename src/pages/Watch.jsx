@@ -39,12 +39,12 @@ import { videos as fallbackVideos } from "@data/videos";
 // ─────────────────────────────────────────────────────────────
 
 const TABS = [
-  {
-    id: "episodes",
-    label: "Episodes",
-    icon: <FiHeadphones size={16} />,
-    desc: "Audio podcast episodes",
-  },
+  // {
+  //   id: "episodes",
+  //   label: "Episodesss",
+  //   icon: <FiHeadphones size={16} />,
+  //   desc: "Audio podcast episodes",
+  // },
   {
     id: "videos",
     label: "Videos",

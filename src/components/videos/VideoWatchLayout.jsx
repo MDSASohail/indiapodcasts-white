@@ -1,14 +1,25 @@
+import { useMemo, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   FiCalendar,
   FiEye,
   FiPlay,
+  FiChevronLeft,
+  FiChevronRight,
 } from "react-icons/fi";
 
-import VideoPlayer from "./VideoPlayer";
+import AudioYouTubePlayer from "./AudioYouTubePlayer";
 import VideoFilter from "./VideoFilter";
 
-import { formatDate } from "@utils/helpers";
+import {
+  setCategory,
+  setSortBy,
+  setSelectedVideo,
+} from "@store/slices/videosSlice";
+
+import { videos as fallbackVideos } from "@data/videos";
 
 import {
   getCatColor,
@@ -16,272 +27,601 @@ import {
   resolveDate,
 } from "@components/home/FeaturedEpisodes";
 
+import { formatDate } from "@utils/helpers";
 
-const VideoWatchLayout = ({
-  video,
-  videos = [],
-  category,
-  sortBy,
-  loading = false,
-  selectedLoading = false,
-  onCategoryChange,
-  onSortChange,
-  onVideoSelect,
-}) => {
+const VideoWatchLayout = () => {
+  const dispatch = useDispatch();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  // ─────────────────────────────────────────────
-  // LOADING
-  // ─────────────────────────────────────────────
+  const videoSlug = searchParams.get("video");
 
-  if (loading && !video) {
+  /*
+   * IMPORTANT
+   * ---------------------------------------------------------
+   * Player mode belongs to the layout, NOT the individual
+   * video.
+   *
+   * Therefore:
+   *
+   * Audio → Video B = Audio
+   * Video → Video B = Video
+   */
+  const [playerMode, setPlayerMode] = useState("audio");
+
+  const {
+    filtered,
+    category,
+    sortBy,
+    loading,
+    all,
+    selected,
+  } = useSelector((state) => state.videos);
+
+  /*
+   * ---------------------------------------------------------
+   * SOURCE DATA
+   * ---------------------------------------------------------
+   */
+
+  const sourceVideos =
+    all.length > 0 ? all : fallbackVideos;
+
+  /*
+   * ---------------------------------------------------------
+   * FILTERED DATA
+   * ---------------------------------------------------------
+   *
+   * Redux provides filtered data when API is available.
+   *
+   * When server is unavailable, apply filtering/sorting
+   * manually to fallback data.
+   */
+
+  const displayVideos = useMemo(() => {
+    if (all.length > 0) {
+      return filtered;
+    }
+
+    let result =
+      category === "all"
+        ? [...sourceVideos]
+        : sourceVideos.filter((video) => {
+            const videoCategory =
+              typeof video.category === "object"
+                ? video.category?.slug
+                : video.category;
+
+            return videoCategory === category;
+          });
+
+    /*
+     * Newest
+     */
+    if (sortBy === "newest") {
+      result.sort(
+        (a, b) =>
+          new Date(
+            b.publishedAt ||
+              b.date ||
+              b.createdAt
+          ) -
+          new Date(
+            a.publishedAt ||
+              a.date ||
+              a.createdAt
+          )
+      );
+    }
+
+    /*
+     * Oldest
+     */
+    if (sortBy === "oldest") {
+      result.sort(
+        (a, b) =>
+          new Date(
+            a.publishedAt ||
+              a.date ||
+              a.createdAt
+          ) -
+          new Date(
+            b.publishedAt ||
+              b.date ||
+              b.createdAt
+          )
+      );
+    }
+
+    /*
+     * Popular
+     */
+    if (sortBy === "popular") {
+      result.sort((a, b) => {
+        const aViews = parseInt(
+          String(a.views || "").replace(
+            /[^0-9]/g,
+            ""
+          ) || "0",
+          10
+        );
+
+        const bViews = parseInt(
+          String(b.views || "").replace(
+            /[^0-9]/g,
+            ""
+          ) || "0",
+          10
+        );
+
+        return bViews - aViews;
+      });
+    }
+
+    return result;
+  }, [
+    all,
+    filtered,
+    sourceVideos,
+    category,
+    sortBy,
+  ]);
+
+  /*
+   * ---------------------------------------------------------
+   * CURRENT VIDEO
+   * ---------------------------------------------------------
+   */
+
+  const currentVideo = useMemo(() => {
+    /*
+     * First priority:
+     * Redux selected video
+     */
+    if (selected) {
+      return selected;
+    }
+
+    /*
+     * Second priority:
+     * URL video slug
+     */
+    if (videoSlug) {
+      const found = sourceVideos.find(
+        (video) =>
+          video.slug === videoSlug ||
+          video._id === videoSlug ||
+          video.id === videoSlug
+      );
+
+      if (found) {
+        return found;
+      }
+    }
+
+    /*
+     * Third priority:
+     * First available video
+     */
     return (
-      <div className="min-h-[500px] flex items-center justify-center">
-        <div className="text-center">
+      displayVideos[0] ||
+      sourceVideos[0] ||
+      null
+    );
+  }, [
+    selected,
+    videoSlug,
+    sourceVideos,
+    displayVideos,
+  ]);
 
-          <div className="w-12 h-12 border-2 border-primary/30 border-t-primary rounded-full animate-spin mx-auto mb-4" />
+  /*
+   * ---------------------------------------------------------
+   * SELECT VIDEO
+   * ---------------------------------------------------------
+   */
 
-          <p className="text-muted text-sm">
-            Loading videos...
-          </p>
+  const handleSelectVideo = (video) => {
+    if (!video) return;
 
-        </div>
+    const slug =
+      video.slug ||
+      video._id ||
+      video.id;
+
+    /*
+     * IMPORTANT:
+     *
+     * We DO NOT change playerMode here.
+     *
+     * Therefore the current mode survives
+     * when selecting another video.
+     */
+
+    dispatch(setSelectedVideo(video));
+
+    setSearchParams({
+      tab: "videos",
+      video: slug,
+    });
+  };
+
+  /*
+   * ---------------------------------------------------------
+   * NEXT VIDEO
+   * ---------------------------------------------------------
+   */
+
+  const handleNext = () => {
+    if (
+      !currentVideo ||
+      displayVideos.length === 0
+    ) {
+      return;
+    }
+
+    const currentKey =
+      currentVideo.slug ||
+      currentVideo._id ||
+      currentVideo.id;
+
+    const currentIndex =
+      displayVideos.findIndex(
+        (video) =>
+          (video.slug ||
+            video._id ||
+            video.id) === currentKey
+      );
+
+    /*
+     * Current video isn't in the current filter.
+     */
+    if (currentIndex === -1) {
+      handleSelectVideo(
+        displayVideos[0]
+      );
+
+      return;
+    }
+
+    /*
+     * Loop to first video.
+     */
+    const nextIndex =
+      (currentIndex + 1) %
+      displayVideos.length;
+
+    handleSelectVideo(
+      displayVideos[nextIndex]
+    );
+  };
+
+  /*
+   * ---------------------------------------------------------
+   * PREVIOUS VIDEO
+   * ---------------------------------------------------------
+   */
+
+  const handlePrevious = () => {
+    if (
+      !currentVideo ||
+      displayVideos.length === 0
+    ) {
+      return;
+    }
+
+    const currentKey =
+      currentVideo.slug ||
+      currentVideo._id ||
+      currentVideo.id;
+
+    const currentIndex =
+      displayVideos.findIndex(
+        (video) =>
+          (video.slug ||
+            video._id ||
+            video.id) === currentKey
+      );
+
+    /*
+     * Current video isn't in current filter.
+     */
+    if (currentIndex === -1) {
+      handleSelectVideo(
+        displayVideos[0]
+      );
+
+      return;
+    }
+
+    /*
+     * Loop to last video.
+     */
+    const previousIndex =
+      (currentIndex - 1 +
+        displayVideos.length) %
+      displayVideos.length;
+
+    handleSelectVideo(
+      displayVideos[previousIndex]
+    );
+  };
+
+  /*
+   * ---------------------------------------------------------
+   * CATEGORY
+   * ---------------------------------------------------------
+   */
+
+  const handleCategoryChange = (
+    newCategory
+  ) => {
+    dispatch(
+      setCategory(newCategory)
+    );
+  };
+
+  /*
+   * ---------------------------------------------------------
+   * SORT
+   * ---------------------------------------------------------
+   */
+
+  const handleSortChange = (
+    newSort
+  ) => {
+    dispatch(
+      setSortBy(newSort)
+    );
+  };
+
+  /*
+   * ---------------------------------------------------------
+   * EMPTY STATE
+   * ---------------------------------------------------------
+   */
+
+  if (!currentVideo && !loading) {
+    return (
+      <div className="bg-card border border-border rounded-2xl p-10 text-center">
+
+        <p className="text-white font-heading font-bold text-xl">
+          No videos available
+        </p>
+
+        <p className="text-muted text-sm mt-2">
+          There are currently no videos to play.
+        </p>
+
       </div>
     );
   }
-
-
-  // ─────────────────────────────────────────────
-  // NO VIDEO SELECTED
-  // ─────────────────────────────────────────────
-
-  if (!video) {
-    return (
-      <div>
-
-        {/* Filters */}
-        <div className="mb-8">
-
-          <VideoFilter
-            category={category}
-            sortBy={sortBy}
-            onCategoryChange={onCategoryChange}
-            onSortChange={onSortChange}
-          />
-
-        </div>
-
-
-        {/* Empty state */}
-        <div className="bg-card border border-border rounded-2xl py-20 px-6 text-center">
-
-          <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-5">
-
-            <FiPlay
-              size={30}
-              className="text-primary ml-1"
-            />
-
-          </div>
-
-
-          <h2 className="text-white font-heading font-bold text-2xl mb-2">
-            Select a Video
-          </h2>
-
-
-          <p className="text-muted text-sm max-w-md mx-auto">
-            Choose a video below to start watching.
-          </p>
-
-        </div>
-
-
-        {/* Video selection grid */}
-        {videos.length > 0 && (
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
-
-            {videos.map((item) => (
-
-              <VideoSelectionCard
-                key={item._id || item.id || item.slug}
-                video={item}
-                onClick={() => onVideoSelect(item)}
-              />
-
-            ))}
-
-          </div>
-
-        )}
-
-      </div>
-    );
-  }
-
-
-  // ─────────────────────────────────────────────
-  // CURRENT VIDEO
-  // ─────────────────────────────────────────────
-
-  const catColor = getCatColor(video.category);
-
-  const catLabel = getCatLabel(video.category);
-
-  const date = resolveDate(video);
-
-
-  // ─────────────────────────────────────────────
-  // REMAINING VIDEOS
-  //
-  // IMPORTANT:
-  // Uses the already filtered/sorted videos
-  // received from Redux.
-  // ─────────────────────────────────────────────
-
-  const currentVideoKey =
-    video.slug ||
-    video._id ||
-    video.id;
-
-
-  const remainingVideos = videos.filter((item) => {
-
-    const itemKey =
-      item.slug ||
-      item._id ||
-      item.id;
-
-    return itemKey !== currentVideoKey;
-
-  });
-
 
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_390px] gap-8 items-start">
+    <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_430px] gap-8 items-start">
 
-
-      {/* ═══════════════════════════════════════════
+      {/* =====================================================
           LEFT SIDE
-      ═══════════════════════════════════════════ */}
+      ====================================================== */}
 
-      <main className="min-w-0">
+      <div className="min-w-0">
 
+        {/* =================================================
+            PLAYER
+        ================================================== */}
 
-        {/* ─────────────────────────────────────────
-            VIDEO PLAYER
-        ───────────────────────────────────────── */}
+        {currentVideo && (
+          <motion.div
+            initial={{
+              opacity: 0,
+              y: 10,
+            }}
+            animate={{
+              opacity: 1,
+              y: 0,
+            }}
+            transition={{
+              duration: 0.3,
+            }}
+          >
 
-        <motion.div
-          key={currentVideoKey}
-          initial={{
-            opacity: 0,
-            y: 10,
-          }}
-          animate={{
-            opacity: 1,
-            y: 0,
-          }}
-          transition={{
-            duration: 0.3,
-          }}
-          className="relative"
-        >
+            <AudioYouTubePlayer
+              video={currentVideo}
 
-          {selectedLoading && (
+              onNext={handleNext}
 
-            <div className="absolute inset-0 z-20 bg-black/60 rounded-2xl flex items-center justify-center">
+              onPrevious={
+                handlePrevious
+              }
 
-              <div className="text-center">
+              /*
+               * Mode is controlled by parent.
+               */
+              mode={playerMode}
 
-                <div className="w-10 h-10 border-2 border-white/20 border-t-primary rounded-full animate-spin mx-auto mb-3" />
+              onModeChange={
+                setPlayerMode
+              }
 
-                <p className="text-white text-sm">
-                  Loading video...
-                </p>
+              autoplay={true}
+            />
+
+          </motion.div>
+        )}
+
+        {/* =================================================
+            CURRENT VIDEO INFORMATION
+        ================================================== */}
+
+        {currentVideo && (
+          <motion.div
+            key={`info-${
+              currentVideo.slug ||
+              currentVideo._id ||
+              currentVideo.id
+            }`}
+
+            initial={{
+              opacity: 0,
+            }}
+
+            animate={{
+              opacity: 1,
+            }}
+
+            transition={{
+              duration: 0.3,
+            }}
+
+            className="mt-7"
+          >
+
+            {/* Metadata */}
+
+            <div className="flex flex-wrap items-center gap-3 mb-4">
+
+              <CategoryBadge
+                video={currentVideo}
+              />
+
+              {resolveDate(
+                currentVideo
+              ) && (
+                <div className="flex items-center gap-2 text-muted text-sm">
+
+                  <FiCalendar
+                    size={14}
+                  />
+
+                  <span>
+                    {formatDate(
+                      resolveDate(
+                        currentVideo
+                      )
+                    )}
+                  </span>
+
+                </div>
+              )}
+
+              <div className="flex items-center gap-2 text-muted text-sm">
+
+                <FiEye
+                  size={14}
+                />
+
+                <span>
+                  {currentVideo.views ||
+                    "0"}{" "}
+                  views
+                </span>
 
               </div>
 
             </div>
 
-          )}
+            {/* Title */}
+
+            <h1 className="text-white font-heading font-black text-3xl md:text-4xl leading-tight">
+              {currentVideo.title}
+            </h1>
+
+            {/* Description */}
+
+            {currentVideo.description && (
+              <p className="text-muted text-base md:text-lg leading-relaxed mt-4 max-w-4xl">
+                {currentVideo.description}
+              </p>
+            )}
+
+            {/* =================================================
+                PREVIOUS / NEXT
+            ================================================== */}
+
+            <div className="flex items-center gap-3 mt-7">
+
+              <button
+                type="button"
+                onClick={
+                  handlePrevious
+                }
+
+                disabled={
+                  displayVideos.length <=
+                  1
+                }
+
+                className="flex items-center gap-2 px-5 py-3 rounded-xl border border-border text-muted hover:text-white hover:border-primary/40 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+
+                <FiChevronLeft
+                  size={17}
+                />
+
+                Previous
+
+              </button>
 
 
-          <VideoPlayer
-            youtubeId={video.youtubeId}
-            youtubeUrl={video.youtubeUrl}
-            title={video.title}
-          />
+              <button
+                type="button"
+                onClick={
+                  handleNext
+                }
 
-        </motion.div>
+                disabled={
+                  displayVideos.length <=
+                  1
+                }
 
+                className="flex items-center gap-2 px-5 py-3 rounded-xl border border-border text-muted hover:text-white hover:border-primary/40 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+              >
 
-        {/* ─────────────────────────────────────────
-            VIDEO INFORMATION
-        ───────────────────────────────────────── */}
+                Next
 
-        <motion.div
-          key={`info-${currentVideoKey}`}
-          initial={{
-            opacity: 0,
-            y: 10,
-          }}
-          animate={{
-            opacity: 1,
-            y: 0,
-          }}
-          transition={{
-            duration: 0.3,
-            delay: 0.05,
-          }}
-          className="mt-6"
-        >
+                <FiChevronRight
+                  size={17}
+                />
 
+              </button>
 
-          {/* Category / Date / Views */}
+            </div>
 
-          <div className="flex flex-wrap items-center gap-3 mb-4">
+          </motion.div>
+        )}
+
+      </div>
 
 
-            {/* Category */}
+      {/* =====================================================
+          RIGHT SIDE
+      ====================================================== */}
 
-            <span
-              className="text-xs font-bold px-3 py-1.5 rounded-full"
-              style={{
-                backgroundColor: `${catColor}20`,
-                color: catColor,
-                border: `1px solid ${catColor}50`,
-              }}
-            >
-              {catLabel}
-            </span>
+      <aside className="xl:sticky xl:top-24">
 
+        <div className="bg-card border border-border rounded-2xl overflow-hidden">
 
-            {/* Date */}
+          {/* Header */}
 
-            {date && (
+          <div className="p-6 border-b border-border">
 
-              <div className="flex items-center gap-1.5 text-muted text-xs">
+            <div className="flex items-center justify-between gap-4">
 
-                <FiCalendar size={12} />
+              <div>
 
-                <span>
-                  {formatDate(date)}
-                </span>
+                <h2 className="text-white font-heading font-black text-2xl">
+                  More Videos
+                </h2>
+
+                <p className="text-muted text-sm mt-1">
+                  Choose another video to continue watching.
+                </p>
 
               </div>
 
-            )}
+              <span className="flex-shrink-0 bg-primary text-dark font-black text-sm w-9 h-9 rounded-full flex items-center justify-center">
 
+                {displayVideos.length}
 
-            {/* Views */}
-
-            <div className="flex items-center gap-1.5 text-muted text-xs">
-
-              <FiEye size={12} />
-
-              <span>
-                {video.views || "0"} views
               </span>
 
             </div>
@@ -289,162 +629,88 @@ const VideoWatchLayout = ({
           </div>
 
 
-          {/* Title */}
+          {/* Filters */}
 
-          <h1 className="text-white font-heading font-black text-2xl md:text-3xl lg:text-4xl leading-tight">
+          <div className="p-5 border-b border-border">
 
-            {video.title || ""}
+            <VideoFilter
+              category={category}
+              sortBy={sortBy}
+              onCategoryChange={
+                handleCategoryChange
+              }
+              onSortChange={
+                handleSortChange
+              }
+            />
 
-          </h1>
-
-
-          {/* Description */}
-
-          {video.description && (
-
-            <p className="text-muted text-sm md:text-base leading-relaxed mt-5 max-w-4xl">
-
-              {video.description}
-
-            </p>
-
-          )}
+          </div>
 
 
-          {/* YouTube button */}
+          {/* Video List */}
 
-          {video.youtubeUrl && (
+          <div className="max-h-[650px] overflow-y-auto">
 
-            <div className="mt-6">
-
-              <a
-                href={video.youtubeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-red-600 hover:bg-red-500 text-white px-5 py-2.5 rounded-full text-sm font-semibold transition-colors"
-              >
-
-                <FiPlay size={14} />
-
-                Watch on YouTube
-
-              </a>
-
-            </div>
-
-          )}
-
-        </motion.div>
-
-      </main>
-
-
-      {/* ═══════════════════════════════════════════
-          RIGHT SIDE
-      ═══════════════════════════════════════════ */}
-
-      <aside className="min-w-0">
-
-
-        {/* Sticky sidebar on desktop */}
-
-        <div className="xl:sticky xl:top-24">
-
-
-          <div className="bg-card border border-border rounded-2xl overflow-hidden">
-
-
-            {/* ─────────────────────────────────────
-                SIDEBAR HEADER
-            ───────────────────────────────────── */}
-
-            <div className="p-5 border-b border-border">
-
-              <div className="flex items-center justify-between gap-3">
-
-                <h2 className="text-white font-heading font-bold text-lg">
-                  More Videos
-                </h2>
-
-
-                <span className="bg-primary text-dark text-xs font-black px-2.5 py-1 rounded-full">
-                  {remainingVideos.length}
-                </span>
-
+            {loading && (
+              <div className="p-6 text-center text-muted text-sm">
+                Loading videos...
               </div>
+            )}
 
+            {!loading &&
+              displayVideos.length ===
+                0 && (
+                <div className="p-8 text-center">
 
-              <p className="text-muted text-xs mt-2">
-                Choose another video to continue watching.
-              </p>
+                  <p className="text-white font-semibold">
+                    No videos found
+                  </p>
 
-            </div>
-
-
-            {/* ─────────────────────────────────────
-                FILTERS
-            ───────────────────────────────────── */}
-
-            <div className="p-4 border-b border-border">
-
-              <VideoFilter
-                category={category}
-                sortBy={sortBy}
-                onCategoryChange={onCategoryChange}
-                onSortChange={onSortChange}
-              />
-
-            </div>
-
-
-            {/* ─────────────────────────────────────
-                VIDEO LIST
-            ───────────────────────────────────── */}
-
-            <div className="max-h-[700px] overflow-y-auto">
-
-
-              {remainingVideos.length === 0 ? (
-
-                <div className="py-12 px-6 text-center">
-
-                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
-
-                    <FiPlay
-                      size={20}
-                      className="text-primary"
-                    />
-
-                  </div>
-
-
-                  <p className="text-muted text-sm">
-                    No other videos found.
+                  <p className="text-muted text-sm mt-2">
+                    Try another category or sorting option.
                   </p>
 
                 </div>
-
-              ) : (
-
-                remainingVideos.map((item) => (
-
-                  <SidebarVideoCard
-                    key={
-                      item._id ||
-                      item.id ||
-                      item.slug
-                    }
-                    video={item}
-                    onClick={() =>
-                      onVideoSelect(item)
-                    }
-                  />
-
-                ))
-
               )}
 
-            </div>
+            {!loading &&
+              displayVideos.map(
+                (
+                  video,
+                  index
+                ) => {
+
+                  const videoKey =
+                    video.slug ||
+                    video._id ||
+                    video.id ||
+                    index;
+
+                  const currentKey =
+                    currentVideo?.slug ||
+                    currentVideo?._id ||
+                    currentVideo?.id;
+
+                  const isSelected =
+                    videoKey ===
+                    currentKey;
+
+                  return (
+                    <VideoListItem
+                      key={videoKey}
+                      video={video}
+                      selected={
+                        isSelected
+                      }
+                      onClick={() =>
+                        handleSelectVideo(
+                          video
+                        )
+                      }
+                    />
+                  );
+                }
+              )}
 
           </div>
 
@@ -457,264 +723,266 @@ const VideoWatchLayout = ({
 };
 
 
-// ═════════════════════════════════════════════════════════════
-// SIDEBAR VIDEO CARD
-// ═════════════════════════════════════════════════════════════
+/* ============================================================
+   CATEGORY BADGE
+============================================================ */
 
-const SidebarVideoCard = ({
+const CategoryBadge = ({
   video,
+}) => {
+
+  const color =
+    getCatColor(
+      video.category
+    );
+
+  const label =
+    getCatLabel(
+      video.category
+    );
+
+  return (
+    <span
+      className="px-3 py-1.5 rounded-full text-xs font-bold"
+
+      style={{
+        backgroundColor:
+          `${color}18`,
+
+        color,
+
+        border:
+          `1px solid ${color}45`,
+      }}
+    >
+      {label}
+    </span>
+  );
+};
+
+
+/* ============================================================
+   SIDEBAR VIDEO ITEM
+============================================================ */
+
+const VideoListItem = ({
+  video,
+  selected,
   onClick,
 }) => {
 
-  const catColor =
-    getCatColor(video.category);
+  /*
+   * Clean YouTube ID.
+   */
+  const youtubeId =
+    video.youtubeId
+      ? String(
+          video.youtubeId
+        ).split(/[?&]/)[0]
+      : "";
 
-  const catLabel =
-    getCatLabel(video.category);
+  const thumbnail =
+    video.thumbnail?.url ||
+
+    (typeof video.thumbnail ===
+    "string"
+      ? video.thumbnail
+      : "") ||
+
+    (youtubeId
+      ? `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg`
+      : "");
 
   const date =
     resolveDate(video);
 
-
-  const thumbnail =
-    video.thumbnail?.url ||
-    (
-      typeof video.thumbnail === "string"
-        ? video.thumbnail
-        : ""
-    ) ||
-    (
-      video.youtubeId
-        ? `https://img.youtube.com/vi/${video.youtubeId}/mqdefault.jpg`
-        : ""
+  const color =
+    getCatColor(
+      video.category
     );
 
+  const label =
+    getCatLabel(
+      video.category
+    );
 
   return (
-
     <motion.button
       type="button"
-      onClick={onClick}
+
       whileHover={{
-        backgroundColor:
-          "rgba(245,197,24,0.05)",
+        x: 3,
       }}
-      whileTap={{
-        scale: 0.99,
-      }}
-      className="w-full text-left flex gap-3 p-4 border-b border-border/50 last:border-b-0 transition-colors"
+
+      onClick={onClick}
+
+      className={`
+        group
+        w-full
+        text-left
+        p-4
+        border-b
+        border-border
+        last:border-b-0
+        transition-all
+        duration-200
+
+        ${
+          selected
+            ? "bg-primary/10"
+            : "hover:bg-white/[0.03]"
+        }
+      `}
     >
 
+      <div className="flex gap-4">
 
-      {/* Thumbnail */}
+        {/* Thumbnail */}
 
-      <div
-        className="relative flex-shrink-0 overflow-hidden rounded-xl bg-darker"
-        style={{
-          width: "125px",
-          aspectRatio: "16/9",
-        }}
-      >
+        <div className="relative w-36 h-20 flex-shrink-0 rounded-xl overflow-hidden bg-dark">
 
-        {thumbnail ? (
+          {thumbnail ? (
+            <img
+              src={thumbnail}
+              alt={
+                video.title || ""
+              }
 
-          <img
-            src={thumbnail}
-            alt={video.title || ""}
-            loading="lazy"
-            className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
-            onError={(e) => {
+              className="w-full h-full object-cover"
 
-              const id =
-                video._id ||
-                video.id ||
-                video.slug;
+              loading="lazy"
 
-              e.currentTarget.src =
-                `https://picsum.photos/seed/${id}/400/225`;
-
-            }}
-          />
-
-        ) : (
-
-          <div className="w-full h-full flex items-center justify-center">
-
-            <FiPlay
-              size={18}
-              className="text-muted"
+              onError={(e) => {
+                e.currentTarget.src =
+                  `https://picsum.photos/seed/${
+                    video._id ||
+                    video.id ||
+                    video.slug
+                  }/400/225`;
+              }}
             />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center bg-dark">
 
-          </div>
+              <FiPlay
+                className="text-muted"
+              />
 
-        )}
+            </div>
+          )}
 
+          {/* Play overlay */}
 
-        {/* Play overlay */}
+          <div
+            className={`
+              absolute
+              inset-0
+              flex
+              items-center
+              justify-center
+              transition-opacity
 
-        <div className="absolute inset-0 flex items-center justify-center">
-
-          <div className="w-9 h-9 rounded-full bg-black/70 flex items-center justify-center">
-
-            <FiPlay
-              size={13}
-              className="text-white ml-0.5"
-            />
-
-          </div>
-
-        </div>
-
-      </div>
-
-
-      {/* Information */}
-
-      <div className="min-w-0 flex-1">
-
-
-        {/* Category */}
-
-        <div className="flex items-center gap-1.5 mb-1.5">
-
-          <span
-            className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-            style={{
-              backgroundColor: catColor,
-            }}
-          />
-
-          <span
-            className="text-[10px] font-bold uppercase tracking-wide truncate"
-            style={{
-              color: catColor,
-            }}
+              ${
+                selected
+                  ? "bg-black/25 opacity-100"
+                  : "bg-black/35 opacity-0 group-hover:opacity-100"
+              }
+            `}
           >
-            {catLabel}
-          </span>
+
+            <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center">
+
+              <FiPlay
+                size={15}
+                className="text-dark ml-0.5"
+              />
+
+            </div>
+
+          </div>
+
+          {/* Selected indicator */}
+
+          {selected && (
+            <div className="absolute bottom-0 left-0 right-0 h-1 bg-primary" />
+          )}
 
         </div>
 
 
-        {/* Title */}
+        {/* Information */}
 
-        <h3 className="text-white font-heading font-semibold text-sm leading-snug line-clamp-2">
+        <div className="min-w-0 flex-1">
 
-          {video.title || ""}
+          {/* Category */}
 
-        </h3>
+          <div className="flex items-center gap-2 mb-1.5">
 
+            <span
+              className="w-2 h-2 rounded-full flex-shrink-0"
 
-        {/* Date */}
+              style={{
+                backgroundColor:
+                  color,
+              }}
+            />
 
-        {date && (
+            <span
+              className="text-[11px] font-bold uppercase tracking-wide truncate"
 
-          <div className="flex items-center gap-1.5 text-muted text-[10px] mt-2">
-
-            <FiCalendar size={10} />
-
-            <span>
-              {formatDate(date)}
+              style={{
+                color,
+              }}
+            >
+              {label}
             </span>
 
           </div>
 
-        )}
 
-      </div>
+          {/* Title */}
 
-    </motion.button>
+          <h3
+            className={`
+              font-heading
+              font-bold
+              text-sm
+              leading-snug
+              line-clamp-2
 
-  );
-};
-
-
-// ═════════════════════════════════════════════════════════════
-// INITIAL VIDEO CARD
-// Used if no video is selected.
-// ═════════════════════════════════════════════════════════════
-
-const VideoSelectionCard = ({
-  video,
-  onClick,
-}) => {
-
-  const thumbnail =
-    video.thumbnail?.url ||
-    (
-      typeof video.thumbnail === "string"
-        ? video.thumbnail
-        : ""
-    ) ||
-    (
-      video.youtubeId
-        ? `https://img.youtube.com/vi/${video.youtubeId}/hqdefault.jpg`
-        : ""
-    );
+              ${
+                selected
+                  ? "text-primary"
+                  : "text-white"
+              }
+            `}
+          >
+            {video.title}
+          </h3>
 
 
-  return (
+          {/* Date */}
 
-    <motion.button
-      type="button"
-      onClick={onClick}
-      whileHover={{
-        y: -5,
-      }}
-      whileTap={{
-        scale: 0.99,
-      }}
-      className="text-left bg-card border border-border rounded-2xl overflow-hidden hover:border-primary/50 transition-all duration-300"
-    >
+          {date && (
+            <div className="flex items-center gap-1.5 text-muted text-xs mt-2">
 
-      {/* Thumbnail */}
+              <FiCalendar
+                size={11}
+              />
 
-      <div
-        className="relative"
-        style={{
-          aspectRatio: "16/9",
-        }}
-      >
+              <span>
+                {formatDate(date)}
+              </span>
 
-        <img
-          src={thumbnail}
-          alt={video.title || ""}
-          className="w-full h-full object-cover"
-        />
-
-
-        <div className="absolute inset-0 flex items-center justify-center bg-black/20">
-
-          <div className="w-14 h-14 rounded-full bg-primary flex items-center justify-center shadow-xl shadow-primary/30">
-
-            <FiPlay
-              size={22}
-              className="text-dark ml-1"
-            />
-
-          </div>
+            </div>
+          )}
 
         </div>
 
       </div>
 
-
-      {/* Title */}
-
-      <div className="p-4">
-
-        <h3 className="text-white font-heading font-bold text-sm line-clamp-2">
-
-          {video.title || ""}
-
-        </h3>
-
-      </div>
-
     </motion.button>
-
   );
 };
-
 
 export default VideoWatchLayout;
