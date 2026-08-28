@@ -16,7 +16,7 @@ const Home = () => {
       <SEOHead />
       <HeroSection />
       <CategoryStrip />
-      {/* <FeaturedEpisodes /> */}
+      <FeaturedEpisodes />
       <LatestVideos />
       <ListenOnSection />
       <AboutSnippet />
